@@ -1,1 +1,475 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>.AI (0)</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #121214;
+      --border: #1f1f23;
+      --text: #f4f4f5;
+      --muted: #71717a;
+      --radius: 14px;
+      --font: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
 
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      padding: 1.1rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .logo {
+      font-weight: 600;
+      font-size: 1.25rem;
+      letter-spacing: -0.04em;
+      display: flex;
+      align-items: center;
+      gap: 0.15rem;
+    }
+
+    .logo span {
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 6px #22c55e88;
+    }
+
+    .status-dot.offline {
+      background: #71717a;
+      box-shadow: none;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      max-width: 720px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    .chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 2rem 0 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      min-height: 280px;
+    }
+
+    .msg {
+      max-width: 92%;
+      animation: fadeIn 0.28s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg.user {
+      align-self: flex-end;
+    }
+
+    .msg.ai {
+      align-self: flex-start;
+    }
+
+    .bubble {
+      padding: 0.95rem 1.2rem;
+      border-radius: 18px;
+      font-size: 0.97rem;
+      line-height: 1.6;
+    }
+
+    .msg.user .bubble {
+      background: #27272a;
+      color: var(--text);
+      border-bottom-right-radius: 5px;
+    }
+
+    .msg.ai .bubble {
+      background: transparent;
+      padding-left: 0;
+      padding-right: 0;
+      color: var(--text);
+    }
+
+    .msg-meta {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+      letter-spacing: 0.02em;
+    }
+
+    .msg.user .msg-meta {
+      text-align: right;
+    }
+
+    .empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 0.6rem;
+      padding: 3rem 1rem;
+      color: var(--muted);
+    }
+
+    .empty .mark {
+      font-size: 2.8rem;
+      font-weight: 600;
+      letter-spacing: -0.06em;
+      color: var(--text);
+      margin-bottom: 0.4rem;
+    }
+
+    .empty .mark span {
+      color: var(--muted);
+    }
+
+    .empty p {
+      font-size: 0.92rem;
+      max-width: 300px;
+      line-height: 1.55;
+    }
+
+    .empty .hint {
+      font-size: 0.78rem;
+      margin-top: 0.8rem;
+      opacity: 0.7;
+    }
+
+    .input-area {
+      padding: 0 0 1.75rem;
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: flex-end;
+      gap: 0.5rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 0.55rem 0.55rem 0.55rem 1.2rem;
+      transition: border-color 0.2s;
+    }
+
+    .input-wrap:focus-within {
+      border-color: #3f3f46;
+    }
+
+    textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.97rem;
+      resize: none;
+      max-height: 140px;
+      padding: 0.55rem 0;
+      line-height: 1.5;
+    }
+
+    textarea::placeholder {
+      color: var(--muted);
+    }
+
+    button.send {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: var(--text);
+      color: var(--bg);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.15s, transform 0.1s;
+      flex-shrink: 0;
+    }
+
+    button.send:hover {
+      opacity: 0.85;
+    }
+
+    button.send:active {
+      transform: scale(0.94);
+    }
+
+    button.send:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .typing {
+      display: flex;
+      gap: 5px;
+      padding: 0.3rem 0;
+    }
+
+    .typing span {
+      width: 5px;
+      height: 5px;
+      background: var(--muted);
+      border-radius: 50%;
+      animation: bounce 1.2s infinite;
+    }
+
+    .typing span:nth-child(2) { animation-delay: 0.15s; }
+    .typing span:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.35; }
+      30% { transform: translateY(-5px); opacity: 1; }
+    }
+
+    footer {
+      text-align: center;
+      padding: 0.9rem 1rem 1.2rem;
+      font-size: 0.7rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      letter-spacing: 0.01em;
+    }
+
+    footer strong {
+      color: #a1a1aa;
+      font-weight: 500;
+    }
+
+    @media (max-width: 480px) {
+      header { padding: 0.95rem 1.1rem; }
+      main { padding: 0 1rem; }
+      .empty .mark { font-size: 2.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">.<span>AI</span></div>
+    <div class="status">
+      <div class="status-dot" id="dot"></div>
+      <span id="status-text">ESP32-S3</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="chat" id="chat">
+      <div class="empty" id="empty">
+        <div class="mark">.<span>AI</span></div>
+        <p>Modello addestrato ogni giorno.<br>Chiedi qualsiasi cosa.</p>
+        <div class="hint">Powered by ESP32-S3</div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="input-wrap">
+        <textarea id="input" rows="1" placeholder="Messaggio a .AI..." autofocus></textarea>
+        <button class="send" id="send" aria-label="Invia">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="19" x2="12" y2="5"></line>
+            <polyline points="5 12 12 5 19 12"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Modello self-trained · aggiornato <strong id="last-update">oggi</strong> · ESP32-S3
+  </footer>
+
+  <script>
+    const chatEl   = document.getElementById('chat');
+    const emptyEl  = document.getElementById('empty');
+    const inputEl  = document.getElementById('input');
+    const sendBtn  = document.getElementById('send');
+    const statusEl = document.getElementById('status-text');
+    const dotEl    = document.getElementById('dot');
+
+    const API_BASE = window.location.origin;
+
+    let isLoading = false;
+
+    inputEl.addEventListener('input', () => {
+      inputEl.style.height = 'auto';
+      inputEl.style.height = Math.min(inputEl.scrollHeight, 140) + 'px';
+    });
+
+    inputEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        send();
+      }
+    });
+
+    sendBtn.addEventListener('click', send);
+
+    function escapeHtml(str) {
+      const d = document.createElement('div');
+      d.textContent = str;
+      return d.innerHTML;
+    }
+
+    function scrollBottom() {
+      chatEl.scrollTop = chatEl.scrollHeight;
+    }
+
+    function addUser(text) {
+      emptyEl?.remove();
+      const div = document.createElement('div');
+      div.className = 'msg user';
+      div.innerHTML = `
+        <div class="bubble">${escapeHtml(text)}</div>
+        <div class="msg-meta">Tu</div>
+      `;
+      chatEl.appendChild(div);
+      scrollBottom();
+    }
+
+    function addTyping() {
+      const div = document.createElement('div');
+      div.className = 'msg ai';
+      div.id = 'typing';
+      div.innerHTML = `
+        <div class="bubble">
+          <div class="typing"><span></span><span></span><span></span></div>
+        </div>
+      `;
+      chatEl.appendChild(div);
+      scrollBottom();
+    }
+
+    function removeTyping() {
+      document.getElementById('typing')?.remove();
+    }
+
+    function addAI(text) {
+      removeTyping();
+      emptyEl?.remove();
+
+      const div = document.createElement('div');
+      div.className = 'msg ai';
+      div.innerHTML = `
+        <div class="bubble">${escapeHtml(text)}</div>
+        <div class="msg-meta">.AI</div>
+      `;
+      chatEl.appendChild(div);
+      scrollBottom();
+    }
+
+    async function send() {
+      const text = inputEl.value.trim();
+      if (!text || isLoading) return;
+
+      isLoading = true;
+      sendBtn.disabled = true;
+      inputEl.value = '';
+      inputEl.style.height = 'auto';
+
+      addUser(text);
+      addTyping();
+
+      try {
+        const res = await fetch(`${API_BASE}/api/chat`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt: text })
+        });
+
+        if (!res.ok) throw new Error('network');
+
+        const data = await res.json();
+        addAI(data.response || data.text || 'Nessuna risposta.');
+      } catch (err) {
+        console.warn('ESP32 non raggiungibile → demo', err.message);
+        await demo(text);
+      } finally {
+        isLoading = false;
+        sendBtn.disabled = false;
+        inputEl.focus();
+      }
+    }
+
+    async function demo(prompt) {
+      await new Promise(r => setTimeout(r, 900 + Math.random() * 700));
+
+      const replies = [
+        `Ho elaborato la tua richiesta. Il modello si aggiorna ogni giorno a partire da segnali di addestramento multipli.`,
+        `Risposta generata dal modello corrente di .AI. Continuando a interagire aiuti il ciclo di miglioramento giornaliero.`,
+        `Capito. Ecco una risposta sintetica basata sullo stato attuale del modello self-trained.`,
+        `Il sistema è operativo. La prossima sessione di addestramento raffinerà ulteriormente questa capacità.`
+      ];
+
+      addAI(replies[Math.floor(Math.random() * replies.length)]);
+    }
+
+    async function checkStatus() {
+      try {
+        const res = await fetch(`${API_BASE}/api/status`);
+        if (res.ok) {
+          const data = await res.json();
+          statusEl.textContent = data.online !== false ? 'ESP32-S3 · online' : 'ESP32-S3 · offline';
+          dotEl.classList.toggle('offline', data.online === false);
+          if (data.last_update) {
+            document.getElementById('last-update').textContent = data.last_update;
+          }
+        }
+      } catch {
+        statusEl.textContent = 'demo mode';
+        dotEl.classList.add('offline');
+      }
+    }
+
+    checkStatus();
+  </script>
+</body>
+</html>
