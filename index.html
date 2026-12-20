@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>.AI (0)</title>
+  <title>.AI (1)</title>
   <style>
     :root {
       --bg: #09090b;
@@ -15,11 +15,7 @@
       --font: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
       font-family: var(--font);
@@ -53,10 +49,7 @@
       gap: 0.15rem;
     }
 
-    .logo span {
-      color: var(--muted);
-      font-weight: 400;
-    }
+    .logo span { color: var(--muted); font-weight: 400; }
 
     .status {
       display: flex;
@@ -109,13 +102,8 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .msg.user {
-      align-self: flex-end;
-    }
-
-    .msg.ai {
-      align-self: flex-start;
-    }
+    .msg.user { align-self: flex-end; }
+    .msg.ai  { align-self: flex-start; }
 
     .bubble {
       padding: 0.95rem 1.2rem;
@@ -144,9 +132,7 @@
       letter-spacing: 0.02em;
     }
 
-    .msg.user .msg-meta {
-      text-align: right;
-    }
+    .msg.user .msg-meta { text-align: right; }
 
     .empty {
       flex: 1;
@@ -168,9 +154,7 @@
       margin-bottom: 0.4rem;
     }
 
-    .empty .mark span {
-      color: var(--muted);
-    }
+    .empty .mark span { color: var(--muted); }
 
     .empty p {
       font-size: 0.92rem;
@@ -184,9 +168,7 @@
       opacity: 0.7;
     }
 
-    .input-area {
-      padding: 0 0 1.75rem;
-    }
+    .input-area { padding: 0 0 1.75rem; }
 
     .input-wrap {
       display: flex;
@@ -199,9 +181,7 @@
       transition: border-color 0.2s;
     }
 
-    .input-wrap:focus-within {
-      border-color: #3f3f46;
-    }
+    .input-wrap:focus-within { border-color: #3f3f46; }
 
     textarea {
       flex: 1;
@@ -217,9 +197,7 @@
       line-height: 1.5;
     }
 
-    textarea::placeholder {
-      color: var(--muted);
-    }
+    textarea::placeholder { color: var(--muted); }
 
     button.send {
       width: 40px;
@@ -236,18 +214,9 @@
       flex-shrink: 0;
     }
 
-    button.send:hover {
-      opacity: 0.85;
-    }
-
-    button.send:active {
-      transform: scale(0.94);
-    }
-
-    button.send:disabled {
-      opacity: 0.3;
-      cursor: not-allowed;
-    }
+    button.send:hover { opacity: 0.85; }
+    button.send:active { transform: scale(0.94); }
+    button.send:disabled { opacity: 0.3; cursor: not-allowed; }
 
     .typing {
       display: flex;
@@ -297,7 +266,7 @@
     <div class="logo">.<span>AI</span></div>
     <div class="status">
       <div class="status-dot" id="dot"></div>
-      <span id="status-text">ESP32-S3</span>
+      <span id="status-text">caricamento...</span>
     </div>
   </header>
 
@@ -306,7 +275,7 @@
       <div class="empty" id="empty">
         <div class="mark">.<span>AI</span></div>
         <p>Modello addestrato ogni giorno.<br>Chiedi qualsiasi cosa.</p>
-        <div class="hint">Powered by ESP32-S3</div>
+        <div class="hint">Knowledge da GitHub</div>
       </div>
     </div>
 
@@ -324,20 +293,82 @@
   </main>
 
   <footer>
-    Modello self-trained · aggiornato <strong id="last-update">oggi</strong> · ESP32-S3
+    Modello self-trained · aggiornato <strong id="last-update">—</strong>
   </footer>
 
   <script>
+    // ========== CONFIG ==========
+    // Cambia con il tuo username GitHub e il nome del repo
+    const GITHUB_OWNER = "TUO_USERNAME";
+    const GITHUB_REPO  = "upload";
+    const GITHUB_FILE  = "knowledge.json";
+    const GITHUB_BRANCH = "main";
+
+    const KNOWLEDGE_URL = `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/${GITHUB_FILE}`;
+    // ============================
+
     const chatEl   = document.getElementById('chat');
     const emptyEl  = document.getElementById('empty');
     const inputEl  = document.getElementById('input');
     const sendBtn  = document.getElementById('send');
     const statusEl = document.getElementById('status-text');
     const dotEl    = document.getElementById('dot');
+    const updateEl = document.getElementById('last-update');
 
-    const API_BASE = window.location.origin;
-
+    let knowledge = [];
     let isLoading = false;
+
+    async function loadKnowledge() {
+      try {
+        const res = await fetch(KNOWLEDGE_URL + "?t=" + Date.now());
+        if (!res.ok) throw new Error("HTTP " + res.status);
+
+        const data = await res.json();
+        knowledge = data.knowledge || [];
+        updateEl.textContent = data.updated || "sconosciuto";
+
+        statusEl.textContent = knowledge.length + " entry";
+        dotEl.classList.remove("offline");
+        console.log("Knowledge caricata:", knowledge.length, "entry");
+      } catch (err) {
+        console.warn("Impossibile caricare knowledge:", err.message);
+        statusEl.textContent = "knowledge offline";
+        dotEl.classList.add("offline");
+        knowledge = [];
+      }
+    }
+
+    function findBestResponse(prompt) {
+      if (!knowledge.length) {
+        return "La knowledge non è ancora disponibile. Aspetta il prossimo training dell'ESP32.";
+      }
+
+      const lower = prompt.toLowerCase();
+      let bestIdx = -1;
+      let bestScore = 0;
+
+      for (let i = 0; i < knowledge.length; i++) {
+        const kp = (knowledge[i].prompt || "").toLowerCase();
+        let common = 0;
+        const words = lower.split(/\s+/);
+
+        for (const w of words) {
+          if (w.length > 3 && kp.includes(w)) common++;
+        }
+
+        const score = common * 0.18 + (knowledge[i].credibility || 0.5) * 0.5;
+        if (score > bestScore) {
+          bestScore = score;
+          bestIdx = i;
+        }
+      }
+
+      if (bestIdx >= 0 && bestScore > 0.3) {
+        return knowledge[bestIdx].response;
+      }
+
+      return "Non ho ancora abbastanza conoscenza su questo argomento. Riprova dopo il prossimo ciclo di addestramento.";
+    }
 
     inputEl.addEventListener('input', () => {
       inputEl.style.height = 'auto';
@@ -418,58 +449,17 @@
       addUser(text);
       addTyping();
 
-      try {
-        const res = await fetch(`${API_BASE}/api/chat`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ prompt: text })
-        });
+      await new Promise(r => setTimeout(r, 400 + Math.random() * 500));
 
-        if (!res.ok) throw new Error('network');
+      const answer = findBestResponse(text);
+      addAI(answer);
 
-        const data = await res.json();
-        addAI(data.response || data.text || 'Nessuna risposta.');
-      } catch (err) {
-        console.warn('ESP32 non raggiungibile → demo', err.message);
-        await demo(text);
-      } finally {
-        isLoading = false;
-        sendBtn.disabled = false;
-        inputEl.focus();
-      }
+      isLoading = false;
+      sendBtn.disabled = false;
+      inputEl.focus();
     }
 
-    async function demo(prompt) {
-      await new Promise(r => setTimeout(r, 900 + Math.random() * 700));
-
-      const replies = [
-        `Ho elaborato la tua richiesta. Il modello si aggiorna ogni giorno a partire da segnali di addestramento multipli.`,
-        `Risposta generata dal modello corrente di .AI. Continuando a interagire aiuti il ciclo di miglioramento giornaliero.`,
-        `Capito. Ecco una risposta sintetica basata sullo stato attuale del modello self-trained.`,
-        `Il sistema è operativo. La prossima sessione di addestramento raffinerà ulteriormente questa capacità.`
-      ];
-
-      addAI(replies[Math.floor(Math.random() * replies.length)]);
-    }
-
-    async function checkStatus() {
-      try {
-        const res = await fetch(`${API_BASE}/api/status`);
-        if (res.ok) {
-          const data = await res.json();
-          statusEl.textContent = data.online !== false ? 'ESP32-S3 · online' : 'ESP32-S3 · offline';
-          dotEl.classList.toggle('offline', data.online === false);
-          if (data.last_update) {
-            document.getElementById('last-update').textContent = data.last_update;
-          }
-        }
-      } catch {
-        statusEl.textContent = 'demo mode';
-        dotEl.classList.add('offline');
-      }
-    }
-
-    checkStatus();
+    loadKnowledge();
   </script>
 </body>
 </html>
