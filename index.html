@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>.AI (1)</title>
+  <title>.AI</title>
   <style>
     :root {
       --bg: #09090b;
@@ -11,12 +11,9 @@
       --border: #1f1f23;
       --text: #f4f4f5;
       --muted: #71717a;
-      --radius: 14px;
       --font: "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     }
-
     * { margin: 0; padding: 0; box-sizing: border-box; }
-
     body {
       font-family: var(--font);
       background: var(--bg);
@@ -27,51 +24,37 @@
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
-
     header {
-      padding: 1.1rem 1.5rem;
+      padding: 1rem 1.25rem;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 1rem;
       background: var(--bg);
       position: sticky;
       top: 0;
       z-index: 20;
     }
-
-    .logo {
-      font-weight: 600;
-      font-size: 1.25rem;
-      letter-spacing: -0.04em;
-      display: flex;
-      align-items: center;
-      gap: 0.15rem;
-    }
-
+    .logo { font-weight: 600; font-size: 1.2rem; letter-spacing: -0.04em; }
     .logo span { color: var(--muted); font-weight: 400; }
-
-    .status {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      font-size: 0.78rem;
-      color: var(--muted);
+    .header-actions { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end; }
+    button.btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.82rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      cursor: pointer;
     }
-
-    .status-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 6px #22c55e88;
-    }
-
-    .status-dot.offline {
-      background: #71717a;
-      box-shadow: none;
-    }
-
+    button.btn:hover { background: #1a1a1e; border-color: #3f3f46; }
+    button.btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+    button.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .status { font-size: 0.75rem; color: var(--muted); display: flex; align-items: center; gap: 0.4rem; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #71717a; }
+    .dot.ok { background: #22c55e; box-shadow: 0 0 6px #22c55e88; }
     main {
       flex: 1;
       display: flex;
@@ -79,61 +62,59 @@
       max-width: 720px;
       width: 100%;
       margin: 0 auto;
-      padding: 0 1.25rem;
+      padding: 0 1.1rem;
     }
-
+    .panel { display: none; flex-direction: column; gap: 1rem; padding: 1.25rem 0 1.5rem; }
+    .panel.active { display: flex; }
+    .panel h2 { font-size: 1rem; font-weight: 600; letter-spacing: -0.02em; }
+    .panel p.desc { font-size: 0.88rem; color: var(--muted); margin-top: -0.4rem; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.35rem; }
+    input[type="password"], input[type="text"] {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font: inherit;
+      font-size: 0.92rem;
+      padding: 0.7rem 0.9rem;
+      outline: none;
+    }
+    input:focus { border-color: #3f3f46; }
+    .field { margin-bottom: 0.85rem; }
+    .train-log {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      max-height: 240px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
     .chat {
       flex: 1;
       overflow-y: auto;
-      padding: 2rem 0 1.5rem;
+      padding: 1.5rem 0;
       display: flex;
       flex-direction: column;
-      gap: 1.5rem;
-      min-height: 280px;
+      gap: 1.25rem;
+      min-height: 260px;
     }
-
-    .msg {
-      max-width: 92%;
-      animation: fadeIn 0.28s ease;
-    }
-
+    .msg { max-width: 92%; animation: fadeIn 0.25s ease; }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
-
     .msg.user { align-self: flex-end; }
-    .msg.ai  { align-self: flex-start; }
-
-    .bubble {
-      padding: 0.95rem 1.2rem;
-      border-radius: 18px;
-      font-size: 0.97rem;
-      line-height: 1.6;
-    }
-
-    .msg.user .bubble {
-      background: #27272a;
-      color: var(--text);
-      border-bottom-right-radius: 5px;
-    }
-
-    .msg.ai .bubble {
-      background: transparent;
-      padding-left: 0;
-      padding-right: 0;
-      color: var(--text);
-    }
-
-    .msg-meta {
-      font-size: 0.68rem;
-      color: var(--muted);
-      margin-top: 0.35rem;
-      letter-spacing: 0.02em;
-    }
-
+    .msg.ai { align-self: flex-start; }
+    .bubble { padding: 0.9rem 1.1rem; border-radius: 16px; font-size: 0.95rem; line-height: 1.55; }
+    .msg.user .bubble { background: #27272a; border-bottom-right-radius: 4px; }
+    .msg.ai .bubble { background: transparent; padding-left: 0; padding-right: 0; }
+    .msg-meta { font-size: 0.68rem; color: var(--muted); margin-top: 0.3rem; }
     .msg.user .msg-meta { text-align: right; }
-
     .empty {
       flex: 1;
       display: flex;
@@ -141,67 +122,40 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 0.6rem;
-      padding: 3rem 1rem;
+      gap: 0.5rem;
+      padding: 2.5rem 1rem;
       color: var(--muted);
     }
-
-    .empty .mark {
-      font-size: 2.8rem;
-      font-weight: 600;
-      letter-spacing: -0.06em;
-      color: var(--text);
-      margin-bottom: 0.4rem;
-    }
-
+    .empty .mark { font-size: 2.5rem; font-weight: 600; letter-spacing: -0.06em; color: var(--text); }
     .empty .mark span { color: var(--muted); }
-
-    .empty p {
-      font-size: 0.92rem;
-      max-width: 300px;
-      line-height: 1.55;
-    }
-
-    .empty .hint {
-      font-size: 0.78rem;
-      margin-top: 0.8rem;
-      opacity: 0.7;
-    }
-
-    .input-area { padding: 0 0 1.75rem; }
-
+    .empty p { font-size: 0.9rem; max-width: 280px; }
+    .input-area { padding: 0 0 1.4rem; }
     .input-wrap {
       display: flex;
       align-items: flex-end;
       gap: 0.5rem;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 0.55rem 0.55rem 0.55rem 1.2rem;
-      transition: border-color 0.2s;
+      border-radius: 18px;
+      padding: 0.5rem 0.5rem 0.5rem 1.1rem;
     }
-
     .input-wrap:focus-within { border-color: #3f3f46; }
-
     textarea {
       flex: 1;
       background: transparent;
       border: none;
       outline: none;
       color: var(--text);
-      font-family: inherit;
-      font-size: 0.97rem;
+      font: inherit;
+      font-size: 0.95rem;
       resize: none;
-      max-height: 140px;
-      padding: 0.55rem 0;
-      line-height: 1.5;
+      max-height: 130px;
+      padding: 0.5rem 0;
+      line-height: 1.45;
     }
-
     textarea::placeholder { color: var(--muted); }
-
     button.send {
-      width: 40px;
-      height: 40px;
+      width: 38px; height: 38px;
       border-radius: 50%;
       border: none;
       background: var(--text);
@@ -210,86 +164,88 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: opacity 0.15s, transform 0.1s;
       flex-shrink: 0;
     }
-
-    button.send:hover { opacity: 0.85; }
-    button.send:active { transform: scale(0.94); }
-    button.send:disabled { opacity: 0.3; cursor: not-allowed; }
-
-    .typing {
-      display: flex;
-      gap: 5px;
-      padding: 0.3rem 0;
-    }
-
+    button.send:disabled { opacity: 0.35; cursor: not-allowed; }
+    .typing { display: flex; gap: 5px; padding: 0.25rem 0; }
     .typing span {
-      width: 5px;
-      height: 5px;
+      width: 5px; height: 5px;
       background: var(--muted);
       border-radius: 50%;
       animation: bounce 1.2s infinite;
     }
-
     .typing span:nth-child(2) { animation-delay: 0.15s; }
     .typing span:nth-child(3) { animation-delay: 0.3s; }
-
     @keyframes bounce {
       0%, 60%, 100% { transform: translateY(0); opacity: 0.35; }
       30% { transform: translateY(-5px); opacity: 1; }
     }
-
     footer {
       text-align: center;
-      padding: 0.9rem 1rem 1.2rem;
+      padding: 0.75rem 1rem 1rem;
       font-size: 0.7rem;
       color: var(--muted);
       border-top: 1px solid var(--border);
-      letter-spacing: 0.01em;
     }
-
-    footer strong {
-      color: #a1a1aa;
-      font-weight: 500;
-    }
-
+    footer strong { color: #a1a1aa; font-weight: 500; }
     @media (max-width: 480px) {
-      header { padding: 0.95rem 1.1rem; }
-      main { padding: 0 1rem; }
-      .empty .mark { font-size: 2.3rem; }
+      header { padding: 0.85rem 1rem; }
+      .empty .mark { font-size: 2.1rem; }
     }
   </style>
 </head>
 <body>
   <header>
     <div class="logo">.<span>AI</span></div>
-    <div class="status">
-      <div class="status-dot" id="dot"></div>
-      <span id="status-text">caricamento...</span>
+    <div class="header-actions">
+      <span class="status"><span class="dot" id="dot"></span><span id="status-text">nessuna knowledge</span></span>
+      <button class="btn" id="btn-settings" type="button">API</button>
+      <button class="btn" id="btn-train" type="button">Addestra</button>
+      <button class="btn primary" id="btn-chat" type="button">Chat</button>
     </div>
   </header>
 
   <main>
-    <div class="chat" id="chat">
-      <div class="empty" id="empty">
-        <div class="mark">.<span>AI</span></div>
-        <p>Modello addestrato ogni giorno.<br>Chiedi qualsiasi cosa.</p>
-        <div class="hint">Knowledge da GitHub</div>
+    <section class="panel" id="panel-settings">
+      <h2>Chiavi API</h2>
+      <p class="desc">Restano salvate solo in questo browser. Vengono usate solo per chiamare Groq e Gemini durante l'addestramento.</p>
+      <div class="field">
+        <label for="groq-key">Groq API Key</label>
+        <input type="password" id="groq-key" placeholder="gsk_...">
       </div>
-    </div>
+      <div class="field">
+        <label for="gemini-key">Gemini API Key</label>
+        <input type="password" id="gemini-key" placeholder="AIza...">
+      </div>
+      <button class="btn primary" id="btn-save-keys" type="button">Salva chiavi</button>
+    </section>
 
-    <div class="input-area">
-      <div class="input-wrap">
-        <textarea id="input" rows="1" placeholder="Messaggio a .AI..." autofocus></textarea>
-        <button class="send" id="send" aria-label="Invia">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="19" x2="12" y2="5"></line>
-            <polyline points="5 12 12 5 19 12"></polyline>
-          </svg>
-        </button>
+    <section class="panel" id="panel-train">
+      <h2>Addestramento</h2>
+      <p class="desc">Chiama Groq (Llama) e Gemini sulle domande seed, sceglie la risposta più credibile e salva la knowledge in questo browser.</p>
+      <button class="btn primary" id="btn-start-train" type="button">Avvia addestramento</button>
+      <div class="train-log" id="train-log">Pronto.</div>
+    </section>
+
+    <section class="panel active" id="panel-chat">
+      <div class="chat" id="chat">
+        <div class="empty" id="empty">
+          <div class="mark">.<span>AI</span></div>
+          <p>Inserisci le API, addestra, poi chatta.</p>
+        </div>
       </div>
-    </div>
+      <div class="input-area">
+        <div class="input-wrap">
+          <textarea id="input" rows="1" placeholder="Messaggio a .AI..."></textarea>
+          <button class="send" id="send" aria-label="Invia">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="19" x2="12" y2="5"></line>
+              <polyline points="5 12 12 5 19 12"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -297,52 +253,219 @@
   </footer>
 
   <script>
-    // ========== CONFIG ==========
-    // Cambia con il tuo username GitHub e il nome del repo
-    const GITHUB_OWNER = "TUO_USERNAME";
-    const GITHUB_REPO  = "upload";
-    const GITHUB_FILE  = "knowledge.json";
-    const GITHUB_BRANCH = "main";
+    const STORAGE_KEYS = {
+      groq: "dotai_groq_key",
+      gemini: "dotai_gemini_key",
+      knowledge: "dotai_knowledge",
+      updated: "dotai_updated"
+    };
 
-    const KNOWLEDGE_URL = `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/${GITHUB_FILE}`;
-    // ============================
-
-    const chatEl   = document.getElementById('chat');
-    const emptyEl  = document.getElementById('empty');
-    const inputEl  = document.getElementById('input');
-    const sendBtn  = document.getElementById('send');
-    const statusEl = document.getElementById('status-text');
-    const dotEl    = document.getElementById('dot');
-    const updateEl = document.getElementById('last-update');
+    const SEEDS = [
+      "Cos'è l'intelligenza artificiale?",
+      "Come funziona un ESP32?",
+      "Spiega la differenza tra machine learning e deep learning",
+      "Che cos'è un modello self-trained?",
+      "Come si aggiorna un modello ogni giorno?",
+      "A cosa serve un microcontrollore?",
+      "Cos'è una rete neurale?",
+      "Differenza tra CPU e GPU",
+      "Come funziona il WiFi?",
+      "Cosa significa open source?"
+    ];
 
     let knowledge = [];
-    let isLoading = false;
+    let isBusy = false;
 
-    async function loadKnowledge() {
+    const panels = {
+      settings: document.getElementById("panel-settings"),
+      train: document.getElementById("panel-train"),
+      chat: document.getElementById("panel-chat")
+    };
+    const groqInput = document.getElementById("groq-key");
+    const geminiInput = document.getElementById("gemini-key");
+    const trainLog = document.getElementById("train-log");
+    const chatEl = document.getElementById("chat");
+    const emptyEl = document.getElementById("empty");
+    const inputEl = document.getElementById("input");
+    const sendBtn = document.getElementById("send");
+    const statusText = document.getElementById("status-text");
+    const dotEl = document.getElementById("dot");
+    const lastUpdateEl = document.getElementById("last-update");
+
+    function showPanel(name) {
+      Object.keys(panels).forEach(k => panels[k].classList.toggle("active", k === name));
+    }
+    document.getElementById("btn-settings").onclick = () => showPanel("settings");
+    document.getElementById("btn-train").onclick = () => showPanel("train");
+    document.getElementById("btn-chat").onclick = () => showPanel("chat");
+
+    function loadKeys() {
+      groqInput.value = localStorage.getItem(STORAGE_KEYS.groq) || "";
+      geminiInput.value = localStorage.getItem(STORAGE_KEYS.gemini) || "";
+    }
+
+    function saveKeys() {
+      localStorage.setItem(STORAGE_KEYS.groq, groqInput.value.trim());
+      localStorage.setItem(STORAGE_KEYS.gemini, geminiInput.value.trim());
+      log("Chiavi salvate in questo browser.");
+      alert("Chiavi salvate.");
+    }
+    document.getElementById("btn-save-keys").onclick = saveKeys;
+
+    function loadKnowledge() {
       try {
-        const res = await fetch(KNOWLEDGE_URL + "?t=" + Date.now());
-        if (!res.ok) throw new Error("HTTP " + res.status);
-
-        const data = await res.json();
-        knowledge = data.knowledge || [];
-        updateEl.textContent = data.updated || "sconosciuto";
-
-        statusEl.textContent = knowledge.length + " entry";
-        dotEl.classList.remove("offline");
-        console.log("Knowledge caricata:", knowledge.length, "entry");
-      } catch (err) {
-        console.warn("Impossibile caricare knowledge:", err.message);
-        statusEl.textContent = "knowledge offline";
-        dotEl.classList.add("offline");
+        knowledge = JSON.parse(localStorage.getItem(STORAGE_KEYS.knowledge) || "[]");
+      } catch {
         knowledge = [];
       }
+      lastUpdateEl.textContent = localStorage.getItem(STORAGE_KEYS.updated) || "—";
+      updateStatus();
+    }
+
+    function saveKnowledge() {
+      localStorage.setItem(STORAGE_KEYS.knowledge, JSON.stringify(knowledge));
+      const now = new Date().toLocaleString("it-IT", {
+        day: "2-digit", month: "2-digit", year: "numeric",
+        hour: "2-digit", minute: "2-digit"
+      });
+      localStorage.setItem(STORAGE_KEYS.updated, now);
+      lastUpdateEl.textContent = now;
+      updateStatus();
+    }
+
+    function updateStatus() {
+      if (knowledge.length) {
+        statusText.textContent = knowledge.length + " entry";
+        dotEl.classList.add("ok");
+      } else {
+        statusText.textContent = "nessuna knowledge";
+        dotEl.classList.remove("ok");
+      }
+    }
+
+    function getKeys() {
+      return {
+        groq: (localStorage.getItem(STORAGE_KEYS.groq) || "").trim(),
+        gemini: (localStorage.getItem(STORAGE_KEYS.gemini) || "").trim()
+      };
+    }
+
+    async function callGroq(prompt, apiKey) {
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + apiKey
+        },
+        body: JSON.stringify({
+          model: "llama-3.1-8b-instant",
+          messages: [
+            { role: "system", content: "Rispondi in italiano in modo chiaro, utile e conciso." },
+            { role: "user", content: prompt }
+          ],
+          max_tokens: 350,
+          temperature: 0.7
+        })
+      });
+      if (!res.ok) throw new Error("Groq HTTP " + res.status);
+      const data = await res.json();
+      return (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content || "").trim();
+    }
+
+    async function callGemini(prompt, apiKey) {
+      const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" + encodeURIComponent(apiKey);
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: "Rispondi in italiano in modo chiaro, utile e conciso.\n\nDomanda: " + prompt }] }]
+        })
+      });
+      if (!res.ok) throw new Error("Gemini HTTP " + res.status);
+      const data = await res.json();
+      return (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text || "").trim();
+    }
+
+    function scoreCredibility(text) {
+      if (!text || text.length < 25) return 0.25;
+      let score = 0.55;
+      if (text.length > 90) score += 0.12;
+      if (text.length > 180) score += 0.08;
+      if (text.includes(".")) score += 0.08;
+      if (!text.includes("?")) score += 0.05;
+      return Math.min(0.97, score);
+    }
+
+    function log(msg) {
+      trainLog.textContent += "\n" + msg;
+      trainLog.scrollTop = trainLog.scrollHeight;
+    }
+
+    async function startTraining() {
+      if (isBusy) return;
+      const keys = getKeys();
+      if (!keys.groq || !keys.gemini) {
+        alert("Inserisci entrambe le API key nella sezione API.");
+        showPanel("settings");
+        return;
+      }
+
+      isBusy = true;
+      document.getElementById("btn-start-train").disabled = true;
+      trainLog.textContent = "Avvio addestramento...";
+      knowledge = [];
+
+      for (let i = 0; i < SEEDS.length; i++) {
+        const prompt = SEEDS[i];
+        log("\n[" + (i + 1) + "/" + SEEDS.length + "] " + prompt);
+
+        let r1 = "", r2 = "";
+        try {
+          r1 = await callGroq(prompt, keys.groq);
+          log("  Groq: ok (" + r1.length + " car.)");
+        } catch (e) {
+          log("  Groq: errore — " + e.message);
+        }
+
+        await sleep(350);
+
+        try {
+          r2 = await callGemini(prompt, keys.gemini);
+          log("  Gemini: ok (" + r2.length + " car.)");
+        } catch (e) {
+          log("  Gemini: errore — " + e.message);
+        }
+
+        const c1 = scoreCredibility(r1);
+        const c2 = scoreCredibility(r2);
+        const best = c1 >= c2 ? r1 : r2;
+        const bestC = Math.max(c1, c2);
+
+        if (best && best.length > 15) {
+          knowledge.push({ prompt: prompt, response: best, credibility: bestC });
+          log("  → salvata (credibilità " + Math.round(bestC * 100) + "%)");
+        } else {
+          log("  → scartata");
+        }
+
+        await sleep(300);
+      }
+
+      saveKnowledge();
+      log("\nCompletato. Entry totali: " + knowledge.length);
+      isBusy = false;
+      document.getElementById("btn-start-train").disabled = false;
+    }
+    document.getElementById("btn-start-train").onclick = startTraining;
+
+    function sleep(ms) {
+      return new Promise(function (r) { setTimeout(r, ms); });
     }
 
     function findBestResponse(prompt) {
       if (!knowledge.length) {
-        return "La knowledge non è ancora disponibile. Aspetta il prossimo training dell'ESP32.";
+        return "Nessuna knowledge. Vai su Addestra e avvia l'addestramento.";
       }
-
       const lower = prompt.toLowerCase();
       let bestIdx = -1;
       let bestScore = 0;
@@ -351,11 +474,10 @@
         const kp = (knowledge[i].prompt || "").toLowerCase();
         let common = 0;
         const words = lower.split(/\s+/);
-
-        for (const w of words) {
-          if (w.length > 3 && kp.includes(w)) common++;
+        for (let j = 0; j < words.length; j++) {
+          const w = words[j];
+          if (w.length > 3 && kp.indexOf(w) >= 0) common++;
         }
-
         const score = common * 0.18 + (knowledge[i].credibility || 0.5) * 0.5;
         if (score > bestScore) {
           bestScore = score;
@@ -363,29 +485,12 @@
         }
       }
 
-      if (bestIdx >= 0 && bestScore > 0.3) {
-        return knowledge[bestIdx].response;
-      }
-
-      return "Non ho ancora abbastanza conoscenza su questo argomento. Riprova dopo il prossimo ciclo di addestramento.";
+      if (bestIdx >= 0 && bestScore > 0.3) return knowledge[bestIdx].response;
+      return "Non ho ancora abbastanza conoscenza su questo argomento. Riesegui l'addestramento o riformula la domanda.";
     }
 
-    inputEl.addEventListener('input', () => {
-      inputEl.style.height = 'auto';
-      inputEl.style.height = Math.min(inputEl.scrollHeight, 140) + 'px';
-    });
-
-    inputEl.addEventListener('keydown', e => {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        send();
-      }
-    });
-
-    sendBtn.addEventListener('click', send);
-
     function escapeHtml(str) {
-      const d = document.createElement('div');
+      const d = document.createElement("div");
       d.textContent = str;
       return d.innerHTML;
     }
@@ -395,70 +500,69 @@
     }
 
     function addUser(text) {
-      emptyEl?.remove();
-      const div = document.createElement('div');
-      div.className = 'msg user';
-      div.innerHTML = `
-        <div class="bubble">${escapeHtml(text)}</div>
-        <div class="msg-meta">Tu</div>
-      `;
+      if (emptyEl) emptyEl.remove();
+      const div = document.createElement("div");
+      div.className = "msg user";
+      div.innerHTML = '<div class="bubble">' + escapeHtml(text) + '</div><div class="msg-meta">Tu</div>';
       chatEl.appendChild(div);
       scrollBottom();
     }
 
     function addTyping() {
-      const div = document.createElement('div');
-      div.className = 'msg ai';
-      div.id = 'typing';
-      div.innerHTML = `
-        <div class="bubble">
-          <div class="typing"><span></span><span></span><span></span></div>
-        </div>
-      `;
+      const div = document.createElement("div");
+      div.className = "msg ai";
+      div.id = "typing";
+      div.innerHTML = '<div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>';
       chatEl.appendChild(div);
       scrollBottom();
     }
 
     function removeTyping() {
-      document.getElementById('typing')?.remove();
+      const t = document.getElementById("typing");
+      if (t) t.remove();
     }
 
     function addAI(text) {
       removeTyping();
-      emptyEl?.remove();
-
-      const div = document.createElement('div');
-      div.className = 'msg ai';
-      div.innerHTML = `
-        <div class="bubble">${escapeHtml(text)}</div>
-        <div class="msg-meta">.AI</div>
-      `;
+      if (emptyEl) emptyEl.remove();
+      const div = document.createElement("div");
+      div.className = "msg ai";
+      div.innerHTML = '<div class="bubble">' + escapeHtml(text) + '</div><div class="msg-meta">.AI</div>';
       chatEl.appendChild(div);
       scrollBottom();
     }
 
     async function send() {
       const text = inputEl.value.trim();
-      if (!text || isLoading) return;
-
-      isLoading = true;
+      if (!text || isBusy) return;
+      isBusy = true;
       sendBtn.disabled = true;
-      inputEl.value = '';
-      inputEl.style.height = 'auto';
+      inputEl.value = "";
+      inputEl.style.height = "auto";
 
       addUser(text);
       addTyping();
+      await sleep(350 + Math.random() * 400);
+      addAI(findBestResponse(text));
 
-      await new Promise(r => setTimeout(r, 400 + Math.random() * 500));
-
-      const answer = findBestResponse(text);
-      addAI(answer);
-
-      isLoading = false;
+      isBusy = false;
       sendBtn.disabled = false;
       inputEl.focus();
     }
 
+    sendBtn.onclick = send;
+    inputEl.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        send();
+      }
+    });
+    inputEl.addEventListener("input", function () {
+      inputEl.style.height = "auto";
+      inputEl.style.height = Math.min(inputEl.scrollHeight, 130) + "px";
+    });
+
+    loadKeys();
     loadKnowledge();
   </script>
 </body>
