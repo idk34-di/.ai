@@ -89,11 +89,25 @@
       padding: 0.85rem 1rem;
       font-size: 0.8rem;
       color: var(--muted);
-      max-height: 240px;
+      max-height: 260px;
       overflow-y: auto;
       white-space: pre-wrap;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem;
+      text-align: center;
+    }
+    .stat .n { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.03em; }
+    .stat .l { font-size: 0.7rem; color: var(--muted); margin-top: 0.15rem; }
     .chat {
       flex: 1;
       overflow-y: auto;
@@ -191,6 +205,7 @@
     @media (max-width: 480px) {
       header { padding: 0.85rem 1rem; }
       .empty .mark { font-size: 2.1rem; }
+      .stats { grid-template-columns: 1fr 1fr 1fr; }
     }
   </style>
 </head>
@@ -208,7 +223,7 @@
   <main>
     <section class="panel" id="panel-settings">
       <h2>Chiavi API</h2>
-      <p class="desc">Restano salvate solo in questo browser. Vengono usate solo per chiamare Groq e Gemini durante l'addestramento.</p>
+      <p class="desc">Le chiavi non vengono salvate: le inserisci a ogni sessione. La knowledge invece resta in questo browser anche dopo la chiusura.</p>
       <div class="field">
         <label for="groq-key">Groq API Key</label>
         <input type="password" id="groq-key" placeholder="gsk_...">
@@ -217,12 +232,17 @@
         <label for="gemini-key">Gemini API Key</label>
         <input type="password" id="gemini-key" placeholder="AIza...">
       </div>
-      <button class="btn primary" id="btn-save-keys" type="button">Salva chiavi</button>
+      <button class="btn primary" id="btn-ready-keys" type="button">Usa queste chiavi</button>
     </section>
 
     <section class="panel" id="panel-train">
       <h2>Addestramento</h2>
-      <p class="desc">Chiama Groq (Llama) e Gemini sulle domande seed, sceglie la risposta più credibile e salva la knowledge in questo browser.</p>
+      <p class="desc">Ogni sessione aggiunge e collega conoscenza a quella già presente. Se chiudi a metà, viene salvato tutto ciò che è già stato addestrato.</p>
+      <div class="stats">
+        <div class="stat"><div class="n" id="stat-entries">0</div><div class="l">entry</div></div>
+        <div class="stat"><div class="n" id="stat-links">0</div><div class="l">collegamenti</div></div>
+        <div class="stat"><div class="n" id="stat-avg">—</div><div class="l">cred. media</div></div>
+      </div>
       <button class="btn primary" id="btn-start-train" type="button">Avvia addestramento</button>
       <div class="train-log" id="train-log">Pronto.</div>
     </section>
@@ -231,7 +251,7 @@
       <div class="chat" id="chat">
         <div class="empty" id="empty">
           <div class="mark">.<span>AI</span></div>
-          <p>Inserisci le API, addestra, poi chatta.</p>
+          <p>Inserisci le API, addestra, poi chatta.<br>La memoria resta anche se chiudi il sito.</p>
         </div>
       </div>
       <div class="input-area">
@@ -254,10 +274,9 @@
 
   <script>
     const STORAGE_KEYS = {
-      groq: "dotai_groq_key",
-      gemini: "dotai_gemini_key",
-      knowledge: "dotai_knowledge",
-      updated: "dotai_updated"
+      knowledge: "dotai_knowledge_v2",
+      updated: "dotai_updated_v2",
+      links: "dotai_links_v2"
     };
 
     const SEEDS = [
@@ -270,11 +289,19 @@
       "Cos'è una rete neurale?",
       "Differenza tra CPU e GPU",
       "Come funziona il WiFi?",
-      "Cosa significa open source?"
+      "Cosa significa open source?",
+      "Cos'è un algoritmo?",
+      "Come funziona il cloud computing?",
+      "Differenza tra software e hardware",
+      "Cos'è un database?",
+      "A cosa serve Python nella AI?"
     ];
 
+    let sessionKeys = { groq: "", gemini: "" };
     let knowledge = [];
+    let links = 0;
     let isBusy = false;
+    let trainingActive = false;
 
     const panels = {
       settings: document.getElementById("panel-settings"),
@@ -296,34 +323,35 @@
       Object.keys(panels).forEach(k => panels[k].classList.toggle("active", k === name));
     }
     document.getElementById("btn-settings").onclick = () => showPanel("settings");
-    document.getElementById("btn-train").onclick = () => showPanel("train");
+    document.getElementById("btn-train").onclick = () => { showPanel("train"); refreshStats(); };
     document.getElementById("btn-chat").onclick = () => showPanel("chat");
 
-    function loadKeys() {
-      groqInput.value = localStorage.getItem(STORAGE_KEYS.groq) || "";
-      geminiInput.value = localStorage.getItem(STORAGE_KEYS.gemini) || "";
-    }
-
-    function saveKeys() {
-      localStorage.setItem(STORAGE_KEYS.groq, groqInput.value.trim());
-      localStorage.setItem(STORAGE_KEYS.gemini, geminiInput.value.trim());
-      log("Chiavi salvate in questo browser.");
-      alert("Chiavi salvate.");
-    }
-    document.getElementById("btn-save-keys").onclick = saveKeys;
+    document.getElementById("btn-ready-keys").onclick = function () {
+      sessionKeys.groq = groqInput.value.trim();
+      sessionKeys.gemini = geminiInput.value.trim();
+      if (!sessionKeys.groq || !sessionKeys.gemini) {
+        alert("Inserisci entrambe le chiavi.");
+        return;
+      }
+      alert("Chiavi attive per questa sessione. Non verranno salvate alla chiusura.");
+      showPanel("train");
+    };
 
     function loadKnowledge() {
       try {
         knowledge = JSON.parse(localStorage.getItem(STORAGE_KEYS.knowledge) || "[]");
-      } catch {
+      } catch (e) {
         knowledge = [];
       }
+      links = parseInt(localStorage.getItem(STORAGE_KEYS.links) || "0", 10) || 0;
       lastUpdateEl.textContent = localStorage.getItem(STORAGE_KEYS.updated) || "—";
       updateStatus();
+      refreshStats();
     }
 
-    function saveKnowledge() {
+    function persistKnowledge() {
       localStorage.setItem(STORAGE_KEYS.knowledge, JSON.stringify(knowledge));
+      localStorage.setItem(STORAGE_KEYS.links, String(links));
       const now = new Date().toLocaleString("it-IT", {
         day: "2-digit", month: "2-digit", year: "numeric",
         hour: "2-digit", minute: "2-digit"
@@ -331,11 +359,18 @@
       localStorage.setItem(STORAGE_KEYS.updated, now);
       lastUpdateEl.textContent = now;
       updateStatus();
+      refreshStats();
     }
+
+    window.addEventListener("beforeunload", function () {
+      if (trainingActive && knowledge.length) {
+        persistKnowledge();
+      }
+    });
 
     function updateStatus() {
       if (knowledge.length) {
-        statusText.textContent = knowledge.length + " entry";
+        statusText.textContent = knowledge.length + " entry · " + links + " link";
         dotEl.classList.add("ok");
       } else {
         statusText.textContent = "nessuna knowledge";
@@ -343,15 +378,60 @@
       }
     }
 
-    function getKeys() {
-      return {
-        groq: (localStorage.getItem(STORAGE_KEYS.groq) || "").trim(),
-        gemini: (localStorage.getItem(STORAGE_KEYS.gemini) || "").trim()
-      };
+    function refreshStats() {
+      document.getElementById("stat-entries").textContent = knowledge.length;
+      document.getElementById("stat-links").textContent = links;
+      if (knowledge.length) {
+        var sum = 0;
+        for (var i = 0; i < knowledge.length; i++) sum += knowledge[i].credibility || 0;
+        document.getElementById("stat-avg").textContent = Math.round((sum / knowledge.length) * 100) + "%";
+      } else {
+        document.getElementById("stat-avg").textContent = "—";
+      }
+    }
+
+    function makeConnections(newEntry) {
+      var newWords = tokenize(newEntry.prompt + " " + newEntry.response);
+      var made = 0;
+      for (var i = 0; i < knowledge.length; i++) {
+        var old = knowledge[i];
+        if (old.prompt === newEntry.prompt) continue;
+        var oldWords = tokenize(old.prompt + " " + old.response);
+        var shared = 0;
+        for (var w in newWords) {
+          if (oldWords[w]) shared++;
+        }
+        if (shared >= 2) {
+          made++;
+          old.credibility = Math.min(0.99, (old.credibility || 0.5) + 0.02);
+          newEntry.credibility = Math.min(0.99, (newEntry.credibility || 0.5) + 0.02);
+          if (!old.links) old.links = [];
+          if (old.links.indexOf(newEntry.prompt) < 0) old.links.push(newEntry.prompt);
+        }
+      }
+      links += made;
+      return made;
+    }
+
+    function tokenize(text) {
+      var map = {};
+      var parts = (text || "").toLowerCase().split(/[^a-z0-9àèéìòù]+/i);
+      for (var i = 0; i < parts.length; i++) {
+        if (parts[i].length > 3) map[parts[i]] = true;
+      }
+      return map;
+    }
+
+    function findExistingIndex(prompt) {
+      var p = (prompt || "").toLowerCase();
+      for (var i = 0; i < knowledge.length; i++) {
+        if ((knowledge[i].prompt || "").toLowerCase() === p) return i;
+      }
+      return -1;
     }
 
     async function callGroq(prompt, apiKey) {
-      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      var res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -368,13 +448,13 @@
         })
       });
       if (!res.ok) throw new Error("Groq HTTP " + res.status);
-      const data = await res.json();
+      var data = await res.json();
       return (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content || "").trim();
     }
 
     async function callGemini(prompt, apiKey) {
-      const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" + encodeURIComponent(apiKey);
-      const res = await fetch(url, {
+      var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" + encodeURIComponent(apiKey);
+      var res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -382,17 +462,17 @@
         })
       });
       if (!res.ok) throw new Error("Gemini HTTP " + res.status);
-      const data = await res.json();
+      var data = await res.json();
       return (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text || "").trim();
     }
 
     function scoreCredibility(text) {
       if (!text || text.length < 25) return 0.25;
-      let score = 0.55;
+      var score = 0.55;
       if (text.length > 90) score += 0.12;
       if (text.length > 180) score += 0.08;
-      if (text.includes(".")) score += 0.08;
-      if (!text.includes("?")) score += 0.05;
+      if (text.indexOf(".") >= 0) score += 0.08;
+      if (text.indexOf("?") < 0) score += 0.05;
       return Math.min(0.97, score);
     }
 
@@ -401,27 +481,33 @@
       trainLog.scrollTop = trainLog.scrollHeight;
     }
 
+    function sleep(ms) {
+      return new Promise(function (r) { setTimeout(r, ms); });
+    }
+
     async function startTraining() {
       if (isBusy) return;
-      const keys = getKeys();
-      if (!keys.groq || !keys.gemini) {
-        alert("Inserisci entrambe le API key nella sezione API.");
+      if (!sessionKeys.groq || !sessionKeys.gemini) {
+        alert("Inserisci le API key (restano solo per questa sessione).");
         showPanel("settings");
         return;
       }
 
       isBusy = true;
+      trainingActive = true;
       document.getElementById("btn-start-train").disabled = true;
-      trainLog.textContent = "Avvio addestramento...";
-      knowledge = [];
+      trainLog.textContent = "Avvio addestramento (progresso salvato dopo ogni domanda)...";
+      trainLog.textContent += "\nKnowledge attuale: " + knowledge.length + " entry, " + links + " collegamenti";
 
-      for (let i = 0; i < SEEDS.length; i++) {
-        const prompt = SEEDS[i];
+      for (var i = 0; i < SEEDS.length; i++) {
+        if (!trainingActive) break;
+
+        var prompt = SEEDS[i];
         log("\n[" + (i + 1) + "/" + SEEDS.length + "] " + prompt);
 
-        let r1 = "", r2 = "";
+        var r1 = "", r2 = "";
         try {
-          r1 = await callGroq(prompt, keys.groq);
+          r1 = await callGroq(prompt, sessionKeys.groq);
           log("  Groq: ok (" + r1.length + " car.)");
         } catch (e) {
           log("  Groq: errore — " + e.message);
@@ -430,20 +516,40 @@
         await sleep(350);
 
         try {
-          r2 = await callGemini(prompt, keys.gemini);
+          r2 = await callGemini(prompt, sessionKeys.gemini);
           log("  Gemini: ok (" + r2.length + " car.)");
         } catch (e) {
           log("  Gemini: errore — " + e.message);
         }
 
-        const c1 = scoreCredibility(r1);
-        const c2 = scoreCredibility(r2);
-        const best = c1 >= c2 ? r1 : r2;
-        const bestC = Math.max(c1, c2);
+        var c1 = scoreCredibility(r1);
+        var c2 = scoreCredibility(r2);
+        var best = c1 >= c2 ? r1 : r2;
+        var bestC = Math.max(c1, c2);
 
         if (best && best.length > 15) {
-          knowledge.push({ prompt: prompt, response: best, credibility: bestC });
-          log("  → salvata (credibilità " + Math.round(bestC * 100) + "%)");
+          var entry = { prompt: prompt, response: best, credibility: bestC, links: [] };
+          var existing = findExistingIndex(prompt);
+
+          if (existing >= 0) {
+            if (bestC >= (knowledge[existing].credibility || 0)) {
+              knowledge[existing].response = best;
+              knowledge[existing].credibility = bestC;
+              log("  → aggiornata entry esistente (miglioramento)");
+            } else {
+              log("  → entry già presente, tenuta quella migliore");
+            }
+            var conn = makeConnections(knowledge[existing]);
+            if (conn) log("  → +" + conn + " collegamenti");
+          } else {
+            var conn = makeConnections(entry);
+            knowledge.push(entry);
+            log("  → nuova entry (credibilità " + Math.round(bestC * 100) + "%)");
+            if (conn) log("  → +" + conn + " collegamenti con conoscenze precedenti");
+          }
+
+          persistKnowledge();
+          log("  [salvato: " + knowledge.length + " entry totali]");
         } else {
           log("  → scartata");
         }
@@ -451,34 +557,32 @@
         await sleep(300);
       }
 
-      saveKnowledge();
-      log("\nCompletato. Entry totali: " + knowledge.length);
+      trainingActive = false;
       isBusy = false;
       document.getElementById("btn-start-train").disabled = false;
+      log("\nSessione completata. Entry: " + knowledge.length + " · Collegamenti: " + links);
+      refreshStats();
     }
     document.getElementById("btn-start-train").onclick = startTraining;
-
-    function sleep(ms) {
-      return new Promise(function (r) { setTimeout(r, ms); });
-    }
 
     function findBestResponse(prompt) {
       if (!knowledge.length) {
         return "Nessuna knowledge. Vai su Addestra e avvia l'addestramento.";
       }
-      const lower = prompt.toLowerCase();
-      let bestIdx = -1;
-      let bestScore = 0;
+      var lower = prompt.toLowerCase();
+      var bestIdx = -1;
+      var bestScore = 0;
 
-      for (let i = 0; i < knowledge.length; i++) {
-        const kp = (knowledge[i].prompt || "").toLowerCase();
-        let common = 0;
-        const words = lower.split(/\s+/);
-        for (let j = 0; j < words.length; j++) {
-          const w = words[j];
+      for (var i = 0; i < knowledge.length; i++) {
+        var kp = (knowledge[i].prompt || "").toLowerCase();
+        var common = 0;
+        var words = lower.split(/\s+/);
+        for (var j = 0; j < words.length; j++) {
+          var w = words[j];
           if (w.length > 3 && kp.indexOf(w) >= 0) common++;
         }
-        const score = common * 0.18 + (knowledge[i].credibility || 0.5) * 0.5;
+        var linkBonus = (knowledge[i].links && knowledge[i].links.length) ? knowledge[i].links.length * 0.03 : 0;
+        var score = common * 0.18 + (knowledge[i].credibility || 0.5) * 0.5 + linkBonus;
         if (score > bestScore) {
           bestScore = score;
           bestIdx = i;
@@ -490,7 +594,7 @@
     }
 
     function escapeHtml(str) {
-      const d = document.createElement("div");
+      var d = document.createElement("div");
       d.textContent = str;
       return d.innerHTML;
     }
@@ -500,8 +604,8 @@
     }
 
     function addUser(text) {
-      if (emptyEl) emptyEl.remove();
-      const div = document.createElement("div");
+      if (emptyEl && emptyEl.parentNode) emptyEl.remove();
+      var div = document.createElement("div");
       div.className = "msg user";
       div.innerHTML = '<div class="bubble">' + escapeHtml(text) + '</div><div class="msg-meta">Tu</div>';
       chatEl.appendChild(div);
@@ -509,7 +613,7 @@
     }
 
     function addTyping() {
-      const div = document.createElement("div");
+      var div = document.createElement("div");
       div.className = "msg ai";
       div.id = "typing";
       div.innerHTML = '<div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>';
@@ -518,14 +622,14 @@
     }
 
     function removeTyping() {
-      const t = document.getElementById("typing");
+      var t = document.getElementById("typing");
       if (t) t.remove();
     }
 
     function addAI(text) {
       removeTyping();
-      if (emptyEl) emptyEl.remove();
-      const div = document.createElement("div");
+      if (emptyEl && emptyEl.parentNode) emptyEl.remove();
+      var div = document.createElement("div");
       div.className = "msg ai";
       div.innerHTML = '<div class="bubble">' + escapeHtml(text) + '</div><div class="msg-meta">.AI</div>';
       chatEl.appendChild(div);
@@ -533,7 +637,7 @@
     }
 
     async function send() {
-      const text = inputEl.value.trim();
+      var text = inputEl.value.trim();
       if (!text || isBusy) return;
       isBusy = true;
       sendBtn.disabled = true;
@@ -562,7 +666,6 @@
       inputEl.style.height = Math.min(inputEl.scrollHeight, 130) + "px";
     });
 
-    loadKeys();
     loadKnowledge();
   </script>
 </body>
