@@ -223,7 +223,7 @@
   <main>
     <section class="panel" id="panel-settings">
       <h2>Chiavi API</h2>
-      <p class="desc">Le chiavi non vengono salvate: le inserisci a ogni sessione. La knowledge invece resta in questo browser anche dopo la chiusura.</p>
+      <p class="desc">Basta una sola chiave (Groq oppure Gemini). Non vengono salvate: le inserisci a ogni sessione. La knowledge resta in questo browser.</p>
       <div class="field">
         <label for="groq-key">Groq API Key</label>
         <input type="password" id="groq-key" placeholder="gsk_...">
@@ -329,11 +329,15 @@
     document.getElementById("btn-ready-keys").onclick = function () {
       sessionKeys.groq = groqInput.value.trim();
       sessionKeys.gemini = geminiInput.value.trim();
-      if (!sessionKeys.groq || !sessionKeys.gemini) {
-        alert("Inserisci entrambe le chiavi.");
+      if (!sessionKeys.groq && !sessionKeys.gemini) {
+        alert("Inserisci almeno una chiave API (Groq oppure Gemini).");
         return;
       }
-      alert("Chiavi attive per questa sessione. Non verranno salvate alla chiusura.");
+      var msg = "Chiavi attive per questa sessione:\n";
+      if (sessionKeys.groq) msg += "• Groq\n";
+      if (sessionKeys.gemini) msg += "• Gemini\n";
+      msg += "\nNon verranno salvate alla chiusura.";
+      alert(msg);
       showPanel("train");
     };
 
@@ -487,8 +491,8 @@
 
     async function startTraining() {
       if (isBusy) return;
-      if (!sessionKeys.groq || !sessionKeys.gemini) {
-        alert("Inserisci le API key (restano solo per questa sessione).");
+      if (!sessionKeys.groq && !sessionKeys.gemini) {
+        alert("Inserisci almeno una API key (Groq oppure Gemini).");
         showPanel("settings");
         return;
       }
@@ -498,6 +502,8 @@
       document.getElementById("btn-start-train").disabled = true;
       trainLog.textContent = "Avvio addestramento (progresso salvato dopo ogni domanda)...";
       trainLog.textContent += "\nKnowledge attuale: " + knowledge.length + " entry, " + links + " collegamenti";
+      if (sessionKeys.groq) trainLog.textContent += "\nGroq: attivo";
+      if (sessionKeys.gemini) trainLog.textContent += "\nGemini: attivo";
 
       for (var i = 0; i < SEEDS.length; i++) {
         if (!trainingActive) break;
@@ -506,26 +512,45 @@
         log("\n[" + (i + 1) + "/" + SEEDS.length + "] " + prompt);
 
         var r1 = "", r2 = "";
-        try {
-          r1 = await callGroq(prompt, sessionKeys.groq);
-          log("  Groq: ok (" + r1.length + " car.)");
-        } catch (e) {
-          log("  Groq: errore — " + e.message);
+
+        if (sessionKeys.groq) {
+          try {
+            r1 = await callGroq(prompt, sessionKeys.groq);
+            log("  Groq: ok (" + r1.length + " car.)");
+          } catch (e) {
+            log("  Groq: errore — " + e.message);
+          }
+          await sleep(350);
+        } else {
+          log("  Groq: saltato (nessuna chiave)");
         }
 
-        await sleep(350);
-
-        try {
-          r2 = await callGemini(prompt, sessionKeys.gemini);
-          log("  Gemini: ok (" + r2.length + " car.)");
-        } catch (e) {
-          log("  Gemini: errore — " + e.message);
+        if (sessionKeys.gemini) {
+          try {
+            r2 = await callGemini(prompt, sessionKeys.gemini);
+            log("  Gemini: ok (" + r2.length + " car.)");
+          } catch (e) {
+            log("  Gemini: errore — " + e.message);
+          }
+          await sleep(350);
+        } else {
+          log("  Gemini: saltato (nessuna chiave)");
         }
 
         var c1 = scoreCredibility(r1);
         var c2 = scoreCredibility(r2);
-        var best = c1 >= c2 ? r1 : r2;
-        var bestC = Math.max(c1, c2);
+        var best = "";
+        var bestC = 0;
+        if (r1 && r2) {
+          best = c1 >= c2 ? r1 : r2;
+          bestC = Math.max(c1, c2);
+        } else if (r1) {
+          best = r1;
+          bestC = c1;
+        } else if (r2) {
+          best = r2;
+          bestC = c2;
+        }
 
         if (best && best.length > 15) {
           var entry = { prompt: prompt, response: best, credibility: bestC, links: [] };
