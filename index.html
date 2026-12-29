@@ -2,595 +2,957 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>.AI (4)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>.AI (5)</title>
+
 <style>
-:root{--bg:#09090b;--surface:#141418;--border:#29292f;--text:#f4f4f5;--muted:#a1a1aa;--green:#22c55e;--red:#ef4444}
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;min-height:100vh}
-header{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--border);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.logo{font-size:23px;font-weight:700}.logo span{color:var(--muted);font-weight:400}
+*{box-sizing:border-box}
+:root{
+ --bg:#09090b;
+ --panel:#151519;
+ --border:#303038;
+ --text:#f4f4f5;
+ --muted:#a1a1aa;
+ --accent:#22c55e;
+}
+body{
+ margin:0;
+ background:var(--bg);
+ color:var(--text);
+ font-family:Arial,sans-serif;
+}
+header{
+ position:sticky;
+ top:0;
+ z-index:5;
+ background:#101014;
+ border-bottom:1px solid var(--border);
+ padding:13px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+}
+.logo{font-size:25px;font-weight:bold}
+.logo span{color:var(--accent)}
 nav{display:flex;gap:6px;flex-wrap:wrap}
-button{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:9px;padding:9px 12px;font:inherit;font-size:13px;cursor:pointer}
-button:hover{border-color:#777}button:disabled{opacity:.4;cursor:not-allowed}
-.primary{background:#fff;color:#09090b;border-color:#fff}.danger{border-color:#7f1d1d;color:#fca5a5}
-main{width:100%;max-width:850px;margin:auto;padding:20px;min-height:80vh}
-.panel{display:none;flex-direction:column;gap:16px}.panel.active{display:flex}
-h2{font-size:19px}.desc{font-size:13px;color:var(--muted);line-height:1.6}
-label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}
-.field{margin-bottom:12px}
-input,textarea{width:100%;background:var(--surface);color:white;border:1px solid var(--border);border-radius:10px;padding:12px;font:inherit;outline:none}
-input:focus,textarea:focus{border-color:#777}
+button{
+ background:var(--panel);
+ border:1px solid var(--border);
+ color:white;
+ padding:10px 13px;
+ border-radius:9px;
+ cursor:pointer;
+}
+button:hover{border-color:var(--accent)}
+button:disabled{opacity:.4}
+.primary{background:var(--accent);color:#07120a;border:0;font-weight:bold}
+.danger{color:#ff7777}
+main{max-width:950px;margin:auto;padding:18px}
+.panel{display:none;flex-direction:column;gap:15px}
+.panel.active{display:flex}
+h2{margin:0}
+p{line-height:1.5}
+.muted{color:var(--muted);font-size:13px}
+input,textarea{
+ width:100%;
+ padding:13px;
+ border-radius:9px;
+ border:1px solid var(--border);
+ background:var(--panel);
+ color:white;
+ font-size:15px;
+}
+textarea{resize:vertical}
+.field{display:flex;flex-direction:column;gap:7px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:13px;text-align:center}
-.stat b{display:block;font-size:23px}.stat small{font-size:11px;color:var(--muted)}
-.log{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px;max-height:300px;overflow:auto;white-space:pre-wrap;font:12px/1.6 monospace;color:#d4d4d8}
-.status{font-size:12px;color:var(--muted);white-space:pre-wrap}.ok{color:var(--green)}.error{color:var(--red)}
-.chat{display:flex;flex-direction:column;gap:16px;padding:20px 0}
-.msg{max-width:92%;line-height:1.6;overflow-wrap:anywhere}.msg.user{align-self:flex-end}.msg.ai{align-self:flex-start}
-.bubble{padding:12px 15px;border-radius:14px;white-space:pre-wrap;font-size:14px}
-.user .bubble{background:#27272a}.ai .bubble{background:var(--surface);border:1px solid var(--border)}
-.meta{font-size:10px;color:var(--muted);margin-top:5px}
-.input-wrap{display:flex;gap:8px;align-items:flex-end}.input-wrap textarea{resize:none;flex:1;max-height:120px}
-.empty{text-align:center;color:var(--muted);padding:65px 10px}.empty strong{font-size:42px;color:white}.empty span{color:var(--muted)}
-.graph-wrap{position:relative;background:#0d0d10;border:1px solid var(--border);border-radius:14px;overflow:hidden;min-height:450px}
-#graph{display:block;width:100%;height:500px;touch-action:pan-x pan-y}
-.graph-line{stroke:#52525b;stroke-width:1.5;opacity:.65}
-.graph-node{fill:#e4e4e7;stroke:#09090b;stroke-width:2;cursor:pointer}
-.graph-node:hover{fill:#22c55e}
-#tooltip{position:absolute;display:none;z-index:3;pointer-events:none;background:#202024;border:1px solid #52525b;border-radius:10px;padding:12px;width:min(290px,85%);box-shadow:0 8px 30px #0009;font-size:12px;line-height:1.5}
-#tooltip strong{display:block;color:white;margin-bottom:6px}#tooltip p{color:#d4d4d8;max-height:130px;overflow:hidden}
-.graph-info{font-size:12px;color:var(--muted)}
-footer{text-align:center;color:var(--muted);font-size:11px;padding:16px;border-top:1px solid var(--border)}
-@media(max-width:500px){header{padding:10px;align-items:flex-start}nav{max-width:260px;justify-content:flex-end}nav button{font-size:11px;padding:7px}main{padding:13px}#graph{height:430px}}
+.stat{
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:10px;
+ padding:14px;
+ text-align:center;
+}
+.stat b{font-size:23px;display:block}
+.stat small{color:var(--muted)}
+.status{font-size:13px;color:var(--muted);white-space:pre-wrap}
+.chat{display:flex;flex-direction:column;gap:13px;min-height:300px}
+.msg{max-width:95%;line-height:1.55;overflow-wrap:anywhere}
+.msg.user{align-self:flex-end}
+.msg.ai{align-self:flex-start}
+.bubble{
+ padding:13px;
+ border-radius:12px;
+ background:var(--panel);
+ border:1px solid var(--border);
+ white-space:pre-wrap;
+}
+.user .bubble{background:#292930}
+.meta{font-size:11px;color:var(--muted);margin-top:5px}
+.chatInput{display:flex;gap:8px;align-items:flex-end}
+.chatInput textarea{flex:1;min-height:48px;max-height:140px}
+.empty{text-align:center;padding:65px 10px;color:var(--muted)}
+.empty strong{font-size:45px;color:white}
+.log{
+ background:#111114;
+ border:1px solid var(--border);
+ border-radius:10px;
+ padding:12px;
+ height:250px;
+ overflow:auto;
+ white-space:pre-wrap;
+ font:12px/1.5 monospace;
+}
+.graphWrap{
+ background:#101014;
+ border:1px solid var(--border);
+ border-radius:12px;
+ overflow:hidden;
+ position:relative;
+}
+#graph{width:100%;height:450px;display:block}
+.node{fill:#22c55e;stroke:#fff;stroke-width:1;cursor:pointer}
+.edge{stroke:#555;stroke-width:1.3}
+#tooltip{
+ display:none;
+ position:absolute;
+ z-index:3;
+ background:#222;
+ border:1px solid #555;
+ border-radius:8px;
+ padding:10px;
+ width:250px;
+ max-width:80%;
+ font-size:12px;
+ pointer-events:none;
+}
+@media(max-width:550px){
+ header{align-items:flex-start}
+ nav{justify-content:flex-end}
+ nav button{padding:7px;font-size:11px}
+ main{padding:12px}
+ #graph{height:380px}
+}
 </style>
 </head>
+
 <body>
+
 <header>
  <div class="logo">.<span>AI</span></div>
  <nav>
-  <button id="settingsBtn">API</button>
-  <button id="trainBtn">Addestra</button>
-  <button id="mapBtn">Mappa</button>
-  <button class="primary" id="chatBtn">Chat</button>
+  <button onclick="showPanel('chat')">Chat</button>
+  <button onclick="showPanel('train')">Addestra</button>
+  <button onclick="showPanel('map')">Mappa</button>
+  <button onclick="showPanel('settings')">API</button>
  </nav>
 </header>
+
 <main>
-<section class="panel" id="settings">
- <h2>Configurazione API</h2>
- <p class="desc">Le API AI sono facoltative. Senza chiavi puoi usare l'addestramento autonomo tramite Wikipedia.</p>
- <div class="field"><label>Groq API Key</label><input id="groqKey" type="password" placeholder="gsk_..."></div>
- <div class="field"><label>Gemini API Key</label><input id="geminiKey" type="password" placeholder="AIza..."></div>
- <button class="primary" id="saveKeys">Attiva e salva API</button>
- <button id="testKeys">Verifica connessione</button>
- <button id="clearKeys" class="danger">Dimentica le API salvate</button>
- <div class="status" id="apiStatus">Nessuna API attiva.</div>
+
+<!-- CHAT -->
+
+<section id="chat" class="panel active">
+ <h2>Conversazione</h2>
+ <div class="muted" id="chatMode">Controllo modalità...</div>
+
+ <div class="chat" id="messages">
+  <div class="empty" id="empty">
+   <strong>.AI</strong>
+   <p>La tua intelligenza artificiale personale.</p>
+  </div>
+ </div>
+
+ <div class="status" id="learningStatus"></div>
+
+ <div class="chatInput">
+  <textarea id="question" placeholder="Scrivi un messaggio..." rows="2"></textarea>
+  <button class="primary" id="send">Invia</button>
+ </div>
+
+ <button class="danger" id="clearChat">Cancella conversazione</button>
 </section>
 
-<section class="panel" id="train">
- <h2>Apprendimento continuo</h2>
- <p class="desc">Scegli una delle due modalità. Quella Wikipedia non richiede API e cerca autonomamente articoli, salvando le informazioni nella memoria locale.</p>
- <div class="status" id="followupStatus">Nessuna domanda di approfondimento in coda.</div>
+<!-- ADDESTRAMENTO -->
+
+<section id="train" class="panel">
+ <h2>Apprendimento autonomo</h2>
+
+ <p class="muted">
+ .AI può studiare articoli di Wikipedia e salvarli nella propria
+ memoria oppure utilizzare Groq per generare nuove conoscenze.
+ </p>
+
  <div class="stats">
   <div class="stat"><b id="entries">0</b><small>CONOSCENZE</small></div>
   <div class="stat"><b id="links">0</b><small>COLLEGAMENTI</small></div>
   <div class="stat"><b id="average">0%</b><small>CREDIBILITÀ</small></div>
  </div>
+
  <div class="status" id="trainingStatus">Addestramento fermo.</div>
- <button class="primary" id="startApiTrain">Addestra con API</button>
- <button class="primary" id="startWikiTrain">Addestra senza API · Wikipedia</button>
- <button class="danger" id="stopTrain" disabled>Ferma apprendimento</button>
- <div class="log" id="trainLog">Pronto.</div>
- <p class="desc">Ogni conoscenza completata viene salvata subito. Puoi chiudere la pagina senza perdere i dati già memorizzati.</p>
+
+ <button class="primary" id="startWiki">Addestra senza API · Wikipedia</button>
+ <button class="primary" id="startGroq">Addestra con Groq</button>
+ <button class="danger" id="stopTrain" disabled>Ferma addestramento</button>
+
+ <div class="log" id="trainLog">Pronto per iniziare.</div>
 </section>
 
-<section class="panel" id="map">
+<!-- MAPPA -->
+
+<section id="map" class="panel">
  <h2>Mappa della conoscenza</h2>
- <p class="desc">Ogni pallino rappresenta una conoscenza. Le linee indicano argomenti collegati. Passa sopra un pallino per leggere quello che .AI ha memorizzato.</p>
+ <p class="muted">Ogni pallino rappresenta una conoscenza salvata.</p>
+
  <div class="stats">
   <div class="stat"><b id="mapEntries">0</b><small>NODI</small></div>
-  <div class="stat"><b id="mapLinks">0</b><small>LINEE</small></div>
+  <div class="stat"><b id="mapLinks">0</b><small>COLLEGAMENTI</small></div>
   <div class="stat"><b id="mapIsolated">0</b><small>ISOLATI</small></div>
  </div>
- <div class="graph-wrap" id="graphWrap">
-  <svg id="graph" viewBox="0 0 800 500" xmlns="http://www.w3.org/2000/svg"></svg>
-  <div id="tooltip"><strong></strong><p></p></div>
+
+ <div class="graphWrap" id="graphWrap">
+  <svg id="graph" viewBox="0 0 800 450"></svg>
+  <div id="tooltip"></div>
  </div>
- <div class="graph-info" id="graphInfo">Nessuna conoscenza memorizzata.</div>
+
  <button id="refreshMap">Aggiorna mappa</button>
 </section>
 
-<section class="panel active" id="chat">
- <div class="chat" id="messages">
-  <div class="empty" id="empty"><strong>.<span>AI</span></strong><p>La tua intelligenza artificiale personale.</p></div>
+<!-- API -->
+
+<section id="settings" class="panel">
+ <h2>Configurazione API</h2>
+
+ <p class="muted">
+ Inserisci una sola chiave Groq. La chiave viene salvata
+ nel browser e utilizzata per le conversazioni.
+ </p>
+
+ <div class="field">
+  <label>Groq API Key</label>
+  <input id="groqKey" type="password" placeholder="gsk_...">
  </div>
- <div class="status" id="learningStatus"></div>
- <div class="input-wrap">
-  <textarea id="question" rows="1" placeholder="Scrivi un messaggio..."></textarea>
-  <button class="primary" id="send">↑</button>
- </div>
+
+ <button class="primary" id="saveApi">Salva API</button>
+ <button id="testApi">Verifica connessione</button>
+ <button class="danger" id="removeApi">Rimuovi API</button>
+
+ <div class="status" id="apiStatus">Nessuna API configurata.</div>
 </section>
+
 </main>
-<footer>.AI · Apprendimento autonomo con Wikipedia</footer>
 
 <script>
 "use strict";
 
-const CONFIG={groqModel:"openai/gpt-oss-120b",geminiModel:"gemini-2.5-flash",maxTokens:900,delay:700};
+/* ==========================
+   CONFIGURAZIONE
+========================== */
+
+const CONFIG={
+ model:"openai/gpt-oss-120b",
+ maxTokens:1200
+};
+
 const STORAGE={
+ api:"dotai_api_keys_v1",
  knowledge:"dotai_knowledge_v3",
  links:"dotai_links_v3",
- updated:"dotai_updated_v3",
  conversations:"dotai_conversations_v1",
- api:"dotai_api_keys_v1",
  followups:"dotai_followup_queue_v1"
 };
 
-let apiKeys={groq:"",gemini:""};
+let apiKey="";
 let knowledge=[];
-let links=0;
-let busy=false;
-let stopRequested=false;
-let trainingController=null;
 let conversation=[];
-let followupQueue=[];
+let followups=[];
+let training=false;
+let stopTraining=false;
+let controller=null;
+let busy=false;
 
 const $=id=>document.getElementById(id);
 
+/* ==========================
+   NAVIGAZIONE
+========================== */
+
 function showPanel(name){
- document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id===name));
+ document.querySelectorAll(".panel").forEach(panel=>{
+  panel.classList.toggle("active",panel.id===name);
+ });
+
  if(name==="map")renderMap();
  if(name==="train")updateStats();
 }
-$("settingsBtn").onclick=()=>showPanel("settings");
-$("trainBtn").onclick=()=>showPanel("train");
-$("mapBtn").onclick=()=>showPanel("map");
-$("chatBtn").onclick=()=>showPanel("chat");
 
-/* API */
+/* ==========================
+   SALVATAGGIO
+========================== */
 
-function persistApiKeys(){
- try{localStorage.setItem(STORAGE.api,JSON.stringify(apiKeys));}
- catch(e){$("apiStatus").textContent="Impossibile salvare le API: "+e.message;}
-}
-function loadApiKeys(){
+function loadData(){
  try{
-  const saved=JSON.parse(localStorage.getItem(STORAGE.api)||"{}");
-  apiKeys.groq=typeof saved.groq==="string"?saved.groq:"";
-  apiKeys.gemini=typeof saved.gemini==="string"?saved.gemini:"";
-  $("groqKey").value=apiKeys.groq;
-  $("geminiKey").value=apiKeys.gemini;
-  updateStatus();
- }catch(e){apiKeys={groq:"",gemini:""};}
-}
-function updateStatus(){
- const active=[];
- if(apiKeys.groq)active.push("Groq");
- if(apiKeys.gemini)active.push("Gemini");
- $("apiStatus").textContent=active.length?"API attive: "+active.join(", "):"Nessuna API attiva. Wikipedia funziona senza chiavi.";
-}
-$("saveKeys").onclick=()=>{
- apiKeys.groq=$("groqKey").value.trim();
- apiKeys.gemini=$("geminiKey").value.trim();
- if(!apiKeys.groq&&!apiKeys.gemini){
-  $("apiStatus").textContent="Inserisci almeno una chiave API.";
-  $("apiStatus").className="status error";return;
- }
- persistApiKeys();updateStatus();$("apiStatus").className="status ok";showPanel("train");
-};
-$("clearKeys").onclick=()=>{
- apiKeys={groq:"",gemini:""};
- $("groqKey").value="";$("geminiKey").value="";
- localStorage.removeItem(STORAGE.api);updateStatus();
-};
-async function parseResponse(res,name){
- const data=await res.json().catch(()=>({}));
- if(!res.ok)throw new Error(name+": "+(data.error?.message||res.statusText));
- return data;
-}
-async function callGroq(prompt,key,signal){
- const res=await fetch("https://api.groq.com/openai/v1/chat/completions",{
-  method:"POST",signal,
-  headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
-  body:JSON.stringify({model:CONFIG.groqModel,messages:[{role:"user",content:prompt}],temperature:.6,max_tokens:CONFIG.maxTokens})
- });
- const data=await parseResponse(res,"Groq");
- const answer=data.choices?.[0]?.message?.content?.trim();
- if(!answer)throw new Error("Groq non ha restituito testo.");
- return answer;
-}
-async function callGemini(prompt,key,signal){
- const url="https://generativelanguage.googleapis.com/v1beta/models/"+CONFIG.geminiModel+":generateContent";
- const res=await fetch(url,{
-  method:"POST",signal,
-  headers:{"Content-Type":"application/json","x-goog-api-key":key},
-  body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:.6,maxOutputTokens:CONFIG.maxTokens}})
- });
- const data=await parseResponse(res,"Gemini");
- const answer=data.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("").trim();
- if(!answer)throw new Error("Gemini non ha restituito testo.");
- return answer;
-}
-async function askAI(prompt,signal){
- const errors=[];
- if(apiKeys.groq){
-  try{return{answer:await callGroq(prompt,apiKeys.groq,signal),provider:"Groq"};}
-  catch(e){if(e.name==="AbortError")throw e;errors.push(e.message);}
- }
- if(apiKeys.gemini){
-  try{return{answer:await callGemini(prompt,apiKeys.gemini,signal),provider:"Gemini"};}
-  catch(e){if(e.name==="AbortError")throw e;errors.push(e.message);}
- }
- throw new Error(errors.join("\n")||"Nessuna API configurata.");
-}
-$("testKeys").onclick=async()=>{
- apiKeys.groq=$("groqKey").value.trim();apiKeys.gemini=$("geminiKey").value.trim();
- const results=[];const controller=new AbortController();
- $("apiStatus").textContent="Verifica in corso...";
- if(apiKeys.groq){try{await callGroq("Rispondi solo OK.",apiKeys.groq,controller.signal);results.push("Groq: OK");}catch(e){results.push("Groq: "+e.message);}}
- if(apiKeys.gemini){try{await callGemini("Rispondi solo OK.",apiKeys.gemini,controller.signal);results.push("Gemini: OK");}catch(e){results.push("Gemini: "+e.message);}}
- $("apiStatus").textContent=results.length?results.join("\n"):"Inserisci una chiave API.";
- $("apiStatus").className="status "+(results.some(x=>x.endsWith("OK"))?"ok":"error");
- if(results.some(x=>x.endsWith("OK")))persistApiKeys();
-};
-
-/* MEMORIA E CONVERSAZIONI */
-
-function saveKnowledge(){
- localStorage.setItem(STORAGE.knowledge,JSON.stringify(knowledge));
- localStorage.setItem(STORAGE.links,String(links));
- localStorage.setItem(STORAGE.updated,new Date().toISOString());
- updateStats();
-}
-function loadKnowledge(){
- try{
+  apiKey=localStorage.getItem(STORAGE.api)||"";
   knowledge=JSON.parse(localStorage.getItem(STORAGE.knowledge)||"[]");
-  links=Number(localStorage.getItem(STORAGE.links)||0);
-  if(!Array.isArray(knowledge))knowledge=[];
- }catch(e){knowledge=[];links=0;}
+  conversation=JSON.parse(localStorage.getItem(STORAGE.conversations)||"[]");
+  followups=JSON.parse(localStorage.getItem(STORAGE.followups)||"[]");
+ }catch(e){
+  console.error("Errore caricamento memoria",e);
+ }
+
+ $("groqKey").value=apiKey;
+ renderConversation();
+ updateStats();
+ updateMode();
+}
+
+function saveAll(){
+ localStorage.setItem(STORAGE.knowledge,JSON.stringify(knowledge));
+ localStorage.setItem(STORAGE.conversations,JSON.stringify(conversation));
+ localStorage.setItem(STORAGE.followups,JSON.stringify(followups));
+ localStorage.setItem(STORAGE.links,String(countLinks()));
  updateStats();
 }
-function saveConversation(){
- try{localStorage.setItem(STORAGE.conversations,JSON.stringify(conversation.slice(-300)));}
- catch(e){$("learningStatus").textContent="Memoria conversazioni piena: "+e.message;}
+
+function updateMode(){
+ $("chatMode").textContent=apiKey
+  ?"Modalità attiva: Groq API. Wikipedia disattivata nella chat."
+  :"Modalità attiva: Wikipedia.";
 }
-function loadConversation(){
- try{conversation=JSON.parse(localStorage.getItem(STORAGE.conversations)||"[]");}
- catch(e){conversation=[];}
- if(!Array.isArray(conversation))conversation=[];
- if(conversation.length){
-  $("messages").innerHTML="";
-  conversation.forEach(m=>addMessage(m.text,m.type,m.meta,false));
- }
-}
-function saveFollowups(){
- localStorage.setItem(STORAGE.followups,JSON.stringify(followupQueue));
- $("followupStatus").textContent=followupQueue.length+" domande in coda.";
-}
-function loadFollowups(){
- try{followupQueue=JSON.parse(localStorage.getItem(STORAGE.followups)||"[]");}
- catch(e){followupQueue=[];}
- if(!Array.isArray(followupQueue))followupQueue=[];
- $("followupStatus").textContent=followupQueue.length+" domande in coda.";
-}
-function words(text){
- return new Set(String(text||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").match(/[a-z0-9]{3,}/g)||[]);
-}
-function makeConnections(entry){
- const nw=words(entry.prompt+" "+entry.response);
- let count=0;
- knowledge.forEach(old=>{
-  if(old.prompt===entry.prompt)return;
-  const ow=words(old.prompt+" "+old.response);
-  let shared=0;nw.forEach(w=>{if(ow.has(w))shared++;});
-  if(shared>=2){
-   if(!Array.isArray(old.links))old.links=[];
-   if(!old.links.includes(entry.prompt)){old.links.push(entry.prompt);count++;}
-  }
- });
- links+=count;return count;
-}
-function saveEntry(prompt,response,provider){
- const existing=knowledge.find(k=>k.prompt.toLowerCase()===prompt.toLowerCase());
- if(existing){
-  existing.response=response;existing.provider=provider;existing.date=new Date().toISOString();existing.credibility=.8;
-  saveKnowledge();return;
- }
- const entry={prompt,response,provider,credibility:Math.min(.95,.6+response.length/2000*.3),links:[],date:new Date().toISOString()};
- makeConnections(entry);knowledge.push(entry);saveKnowledge();
-}
+
 function updateStats(){
- if($("entries"))$("entries").textContent=knowledge.length;
- if($("links"))$("links").textContent=links;
- const avg=knowledge.length?knowledge.reduce((s,k)=>s+(k.credibility||.5),0)/knowledge.length:0;
- if($("average"))$("average").textContent=Math.round(avg*100)+"%";
- if($("mapEntries"))$("mapEntries").textContent=knowledge.length;
- if($("mapLinks"))$("mapLinks").textContent=countEdges();
- if($("mapIsolated"))$("mapIsolated").textContent=Math.max(0,knowledge.length-countConnected());
+ $("entries").textContent=knowledge.length;
+ $("links").textContent=countLinks();
+
+ let average=0;
+ if(knowledge.length){
+  average=knowledge.reduce((sum,k)=>sum+(k.confidence||0.7),0)/knowledge.length;
+ }
+ $("average").textContent=Math.round(average*100)+"%";
+
+ $("mapEntries").textContent=knowledge.length;
+ $("mapLinks").textContent=countLinks();
+ $("mapIsolated").textContent=Math.max(0,knowledge.length-countConnected());
 }
-function countEdges(){return knowledge.reduce((n,k)=>n+(Array.isArray(k.links)?k.links.length:0),0);}
+
+function countLinks(){
+ return knowledge.reduce((n,k)=>n+(k.links?.length||0),0);
+}
+
 function countConnected(){
  const connected=new Set();
- knowledge.forEach(k=>{if(k.links?.length)connected.add(k.prompt);(k.links||[]).forEach(p=>connected.add(p));});
+ knowledge.forEach(k=>{
+  if(k.links?.length)connected.add(k.id);
+  (k.links||[]).forEach(id=>connected.add(id));
+ });
  return connected.size;
 }
 
-/* WIKIPEDIA: NON SERVE API KEY */
+/* ==========================
+   API GROQ
+========================== */
 
-const WIKI_API="https://it.wikipedia.org/w/api.php";
+$("saveApi").onclick=()=>{
+ apiKey=$("groqKey").value.trim();
+
+ if(!apiKey){
+  $("apiStatus").textContent="Inserisci una chiave API.";
+  return;
+ }
+
+ localStorage.setItem(STORAGE.api,apiKey);
+ $("apiStatus").textContent="API Groq salvata.";
+ updateMode();
+};
+
+$("removeApi").onclick=()=>{
+ apiKey="";
+ $("groqKey").value="";
+ localStorage.removeItem(STORAGE.api);
+ $("apiStatus").textContent="API rimossa. Ora la chat usa Wikipedia.";
+ updateMode();
+};
+
+async function groq(prompt,signal){
+ if(!apiKey)throw new Error("API Groq non configurata.");
+
+ const response=await fetch(
+  "https://api.groq.com/openai/v1/chat/completions",
+  {
+   method:"POST",
+   signal,
+   headers:{
+    "Content-Type":"application/json",
+    "Authorization":"Bearer "+apiKey
+   },
+   body:JSON.stringify({
+    model:CONFIG.model,
+    messages:[
+     {
+      role:"system",
+      content:"Sei .AI, un assistente intelligente. Rispondi in italiano, con precisione. Non inventare informazioni."
+     },
+     {role:"user",content:prompt}
+    ],
+    temperature:0.7,
+    max_tokens:CONFIG.maxTokens
+   })
+  }
+ );
+
+ const data=await response.json();
+
+ if(!response.ok){
+  throw new Error(data.error?.message||"Errore API Groq.");
+ }
+
+ const answer=data.choices?.[0]?.message?.content;
+ if(!answer)throw new Error("Risposta vuota da Groq.");
+
+ return answer.trim();
+}
+
+$("testApi").onclick=async()=>{
+ apiKey=$("groqKey").value.trim();
+
+ if(!apiKey){
+  $("apiStatus").textContent="Inserisci prima una chiave.";
+  return;
+ }
+
+ $("apiStatus").textContent="Verifica in corso...";
+
+ try{
+  await groq("Rispondi soltanto OK.");
+  localStorage.setItem(STORAGE.api,apiKey);
+  $("apiStatus").textContent="Connessione Groq riuscita!";
+  updateMode();
+ }catch(e){
+  $("apiStatus").textContent="Errore: "+e.message;
+ }
+};
+
+/* ==========================
+   WIKIPEDIA
+========================== */
+
 async function wikipediaSearch(query,signal){
  const params=new URLSearchParams({
-  action:"query",generator:"search",gsrsearch:query,gsrlimit:"5",
-  prop:"extracts|info",explaintext:"1",exintro:"1",exchars:"6500",
-  inprop:"url",format:"json",origin:"*"
+  action:"query",
+  generator:"search",
+  gsrsearch:query,
+  gsrlimit:"5",
+  prop:"extracts|info",
+  exintro:"1",
+  explaintext:"1",
+  exchars:"5000",
+  inprop:"url",
+  format:"json",
+  origin:"*"
  });
- const res=await fetch(WIKI_API+"?"+params.toString(),{signal});
- if(!res.ok)throw new Error("Wikipedia HTTP "+res.status);
- const data=await res.json();
+
+ const response=await fetch(
+  "https://it.wikipedia.org/w/api.php?"+params,
+  {signal}
+ );
+
+ if(!response.ok)throw new Error("Wikipedia non disponibile.");
+
+ const data=await response.json();
+
  return Object.values(data.query?.pages||{})
-  .filter(p=>p.extract&&p.extract.trim().length>180)
-  .sort((a,b)=>(a.index||999)-(b.index||999))
-  .map(p=>({title:p.title,extract:p.extract.trim(),url:p.fullurl||"https://it.wikipedia.org/wiki/"+encodeURIComponent(p.title.replace(/ /g,"_"))}));
+  .filter(p=>p.extract)
+  .map(p=>({
+   title:p.title,
+   text:p.extract,
+   url:p.fullurl||"https://it.wikipedia.org/wiki/"+encodeURIComponent(p.title)
+  }));
 }
+
 async function wikipediaRandom(signal){
  const params=new URLSearchParams({
-  action:"query",generator:"random",grnnamespace:"0",grnlimit:"1",
-  prop:"extracts|info",explaintext:"1",exintro:"1",exchars:"6500",
-  inprop:"url",format:"json",origin:"*"
+  action:"query",
+  generator:"random",
+  grnnamespace:"0",
+  grnlimit:"1",
+  prop:"extracts|info",
+  exintro:"1",
+  explaintext:"1",
+  exchars:"5000",
+  inprop:"url",
+  format:"json",
+  origin:"*"
  });
- const res=await fetch(WIKI_API+"?"+params.toString(),{signal});
- if(!res.ok)throw new Error("Wikipedia HTTP "+res.status);
- const data=await res.json();
- const p=Object.values(data.query?.pages||{})[0];
- if(!p||!p.extract||p.extract.trim().length<180)throw new Error("Wikipedia non ha restituito un articolo utile.");
- return{title:p.title,extract:p.extract.trim(),url:p.fullurl||"https://it.wikipedia.org/wiki/"+encodeURIComponent(p.title.replace(/ /g,"_"))};
+
+ const response=await fetch(
+  "https://it.wikipedia.org/w/api.php?"+params,
+  {signal}
+ );
+
+ if(!response.ok)throw new Error("Wikipedia non disponibile.");
+
+ const data=await response.json();
+ const page=Object.values(data.query?.pages||{})[0];
+
+ if(!page?.extract)throw new Error("Articolo non trovato.");
+
+ return{
+  title:page.title,
+  text:page.extract,
+  url:page.fullurl||""
+ };
 }
-function wikiFollowups(article){
- const t=article.title;
+
+/* ==========================
+   MEMORIA DELLE CONOSCENZE
+========================== */
+
+function addKnowledge(title,text,source){
+ if(!title||!text)return;
+
+ const existing=knowledge.find(k=>
+  k.title.toLowerCase()===title.toLowerCase()
+ );
+
+ if(existing){
+  existing.text=text;
+  existing.source=source;
+  existing.updated=new Date().toISOString();
+  saveAll();
+  return;
+ }
+
+ const entry={
+  id:Date.now().toString()+Math.random().toString(36).slice(2,7),
+  title,
+  text,
+  source,
+  confidence:source==="Groq"?0.85:0.75,
+  links:[],
+  date:new Date().toISOString()
+ };
+
+ const newWords=title.toLowerCase().split(/\W+/);
+
+ knowledge.forEach(old=>{
+  const oldWords=old.title.toLowerCase().split(/\W+/);
+  const shared=newWords.filter(w=>w.length>3&&oldWords.includes(w));
+  if(shared.length){
+   entry.links.push(old.id);
+   old.links=old.links||[];
+   old.links.push(entry.id);
+  }
+ });
+
+ knowledge.push(entry);
+ saveAll();
+}
+
+function findMemory(query){
+ const words=query.toLowerCase().split(/\W+/).filter(w=>w.length>3);
+ let best=null;
+ let score=0;
+
+ knowledge.forEach(k=>{
+  const text=(k.title+" "+k.text).toLowerCase();
+  let current=0;
+  words.forEach(w=>{if(text.includes(w))current++});
+  if(current>score){
+   score=current;
+   best=k;
+  }
+ });
+
+ return score>=2?best:null;
+}
+
+/* ==========================
+   CONVERSAZIONE
+========================== */
+
+function addMessage(text,type,source,save=true){
+ const box=$("messages");
+ if($("empty"))$("empty").remove();
+
+ const div=document.createElement("div");
+ div.className="msg "+type;
+
+ const bubble=document.createElement("div");
+ bubble.className="bubble";
+ bubble.textContent=text;
+
+ const meta=document.createElement("div");
+ meta.className="meta";
+ meta.textContent=source||"";
+
+ div.append(bubble,meta);
+ box.appendChild(div);
+ box.scrollTop=box.scrollHeight;
+
+ if(save){
+  conversation.push({
+   text,type,source,
+   date:new Date().toISOString()
+  });
+  if(conversation.length>150)conversation=conversation.slice(-150);
+  saveAll();
+ }
+}
+
+function renderConversation(){
+ $("messages").innerHTML="";
+
+ if(!conversation.length){
+  $("messages").innerHTML=
+   '<div class="empty" id="empty"><strong>.AI</strong><p>La tua intelligenza artificiale personale.</p></div>';
+  return;
+ }
+
+ conversation.forEach(m=>{
+  addMessage(m.text,m.type,m.source,false);
+ });
+}
+
+/* ==========================
+   CHAT
+========================== */
+
+async function sendMessage(){
+ const question=$("question").value.trim();
+ if(!question||busy)return;
+
+ busy=true;
+ $("send").disabled=true;
+ $("question").value="";
+
+ addMessage(question,"user","Tu");
+
+ const loading=document.createElement("div");
+ loading.className="msg ai";
+ loading.textContent="Sto elaborando...";
+ $("messages").appendChild(loading);
+
+ try{
+  let answer="";
+  let source="";
+
+  /*
+   REGOLA FONDAMENTALE:
+
+   CON API:
+   La chat usa esclusivamente Groq.
+   NON chiama Wikipedia.
+
+   SENZA API:
+   La chat cerca su Wikipedia.
+  */
+
+  if(apiKey){
+   $("learningStatus").textContent="Sto interrogando Groq...";
+
+   const memory=findMemory(question);
+   let prompt=question;
+
+   if(memory){
+    prompt=
+     "Usa queste informazioni interne se pertinenti:\n"+
+     memory.title+"\n"+memory.text+
+     "\n\nDomanda dell'utente:\n"+question;
+   }
+
+   answer=await groq(prompt);
+   source="Risposta generata da Groq";
+  }else{
+   $("learningStatus").textContent="Sto cercando su Wikipedia...";
+
+   const memory=findMemory(question);
+
+   if(memory){
+    answer=memory.title+"\n\n"+memory.text;
+    source="Memoria di .AI";
+   }else{
+    const results=await wikipediaSearch(question);
+
+    if(results.length){
+     const page=results[0];
+     answer=page.title+"\n\n"+page.text+"\n\nFonte: "+page.url;
+     source="Wikipedia";
+     addKnowledge(page.title,page.text,"Wikipedia");
+    }else{
+     answer="Non ho trovato una pagina adatta su Wikipedia. Prova a formulare la domanda diversamente.";
+     source="Wikipedia";
+    }
+   }
+  }
+
+  loading.remove();
+  addMessage(answer,"ai",source);
+
+  if(apiKey){
+   addKnowledge(question,answer,"Groq");
+  }
+
+  $("learningStatus").textContent=apiKey
+   ?"Chat collegata a Groq. Wikipedia non è stata utilizzata."
+   :"Chat collegata a Wikipedia.";
+
+ }catch(e){
+  loading.remove();
+  addMessage("Errore: "+e.message,"ai","Errore");
+  $("learningStatus").textContent="Si è verificato un errore.";
+ }finally{
+  busy=false;
+  $("send").disabled=false;
+ }
+}
+
+$("send").onclick=sendMessage;
+
+$("question").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&!e.shiftKey){
+  e.preventDefault();
+  sendMessage();
+ }
+});
+
+$("clearChat").onclick=()=>{
+ if(!confirm("Vuoi cancellare tutta la conversazione?"))return;
+ conversation=[];
+ saveAll();
+ renderConversation();
+};
+
+/* ==========================
+   APPRENDIMENTO
+========================== */
+
+function log(text){
+ const el=$("trainLog");
+ el.textContent+="\n"+text;
+ el.scrollTop=el.scrollHeight;
+}
+
+function wait(ms){
+ return new Promise(resolve=>setTimeout(resolve,ms));
+}
+
+function randomTopics(){
  return[
-  "Quali sono le origini e il contesto di "+t+"?",
-  "Quali sono le caratteristiche principali di "+t+"?",
-  "Quali conseguenze o sviluppi sono collegati a "+t+"?"
+  "Astronomia",
+  "Fisica",
+  "Matematica",
+  "Informatica",
+  "Intelligenza artificiale",
+  "Storia",
+  "Biologia",
+  "Chimica",
+  "Elettronica",
+  "Robotica",
+  "Geografia",
+  "Filosofia",
+  "Tecnologia",
+  "Energia",
+  "Ingegneria"
  ];
 }
 
-/* ADDESTRAMENTO */
+function addFollowups(title){
+ const questions=[
+  "Quali sono le caratteristiche principali di "+title+"?",
+  "Qual è la storia di "+title+"?",
+  "Quali sono le applicazioni di "+title+"?"
+ ];
 
-function log(message){
- $("trainLog").textContent+="\n"+message;
- $("trainLog").scrollTop=$("trainLog").scrollHeight;
-}
-function sleep(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
-function getRecentTopics(){return knowledge.slice(-12).map(k=>k.prompt);}
-async function generateQuestion(signal){
- const recent=getRecentTopics();
- const prompt="Sei il motore di ricerca della conoscenza di .AI. Genera UNA domanda nuova e specifica da studiare su scienza, tecnologia, storia, informatica, matematica o cultura generale. Non ripetere queste domande:\n"+recent.join("\n")+"\nRestituisci solo la domanda.";
- const result=await askAI(prompt,signal);
- const q=result.answer.trim().replace(/^["'“”]+|["'“”]+$/g,"").split("\n")[0].trim();
- if(q.length<8||q.length>250)throw new Error("Domanda generata non valida.");
- return q;
-}
-function queueFollowupQuestions(topic,questions){
- const clean=(Array.isArray(questions)?questions:[]).map(q=>String(q).trim()).filter(q=>q.length>=8&&q.length<=250);
- clean.forEach(q=>{
-  if(!knowledge.some(k=>k.prompt.toLowerCase()===q.toLowerCase())&&!followupQueue.some(x=>x.toLowerCase()===q.toLowerCase()))followupQueue.push(q);
+ questions.forEach(q=>{
+  if(!followups.includes(q))followups.push(q);
  });
- saveFollowups();
- if(clean.length)log("Aggiunte "+clean.length+" domande di approfondimento su "+topic+".");
+
+ saveAll();
 }
-async function startTraining(mode){
- if(busy)return;
- if(mode==="api"&&!apiKeys.groq&&!apiKeys.gemini){
-  $("trainingStatus").textContent="Inserisci prima una API Groq o Gemini nella scheda API.";
-  showPanel("settings");return;
+
+async function trainWiki(){
+ const article=await wikipediaRandom(controller.signal);
+
+ if(knowledge.some(k=>k.title===article.title)){
+  log("Già conosciuto: "+article.title);
+  return;
  }
- busy=true;stopRequested=false;trainingController=new AbortController();
- $("startApiTrain").disabled=true;$("startWikiTrain").disabled=true;$("stopTrain").disabled=false;
- $("trainingStatus").textContent=mode==="wiki"?"Apprendimento autonomo da Wikipedia...":"Apprendimento tramite API...";
- $("trainLog").textContent="Avvio addestramento...";
- let cycle=0;
+
+ addKnowledge(
+  article.title,
+  article.text+"\nFonte: "+article.url,
+  "Wikipedia"
+ );
+
+ addFollowups(article.title);
+ log("Nuova conoscenza: "+article.title);
+ log("Totale conoscenze: "+knowledge.length);
+}
+
+async function trainGroq(){
+ if(!apiKey)throw new Error("Inserisci prima l'API Groq.");
+
+ let question;
+
+ if(followups.length){
+  question=followups.shift();
+  saveAll();
+ }else{
+  const topic=randomTopics()[Math.floor(Math.random()*randomTopics().length)];
+
+  question=await groq(
+   "Genera una domanda specifica e interessante sulla materia "+topic+
+   ". Scrivi solo la domanda."
+  );
+ }
+
+ log("Studio: "+question);
+
+ const answer=await groq(
+  "Rispondi in italiano in modo approfondito e preciso. "+
+  "Non inventare informazioni. Domanda: "+question
+ );
+
+ addKnowledge(question,answer,"Groq");
+ log("Conoscenza salvata.");
+}
+
+async function startTraining(mode){
+ if(training)return;
+
+ if(mode==="groq"&&!apiKey){
+  alert("Inserisci prima la chiave API Groq.");
+  showPanel("settings");
+  return;
+ }
+
+ training=true;
+ stopTraining=false;
+ controller=new AbortController();
+
+ $("startWiki").disabled=true;
+ $("startGroq").disabled=true;
+ $("stopTrain").disabled=false;
+
+ $("trainingStatus").textContent="Apprendimento in corso...";
+ $("trainLog").textContent="Inizio apprendimento...";
+
  try{
-  while(!stopRequested){
-   cycle++;log("========== CICLO "+cycle+" ==========");
+  while(!stopTraining){
    try{
     if(mode==="wiki"){
-     log("Cerco un articolo casuale su Wikipedia...");
-     const article=await wikipediaRandom(trainingController.signal);
-     if(stopRequested)break;
-     const exists=knowledge.some(k=>k.prompt.toLowerCase()===article.title.toLowerCase());
-     if(exists)log("Già studiato: "+article.title);
-     else{
-      saveEntry(article.title,article.extract+"\n\nFonte: Wikipedia — "+article.url,"Wikipedia");
-      log("Studiato: "+article.title);log("Conoscenza salvata. Totale: "+knowledge.length);
-      queueFollowupQuestions(article.title,wikiFollowups(article));
-      if($("map").classList.contains("active"))renderMap();
-     }
+     await trainWiki();
     }else{
-     let question;
-     if(followupQueue.length){question=followupQueue.shift();saveFollowups();}
-     else question=await generateQuestion(trainingController.signal);
-     if(stopRequested)break;
-     if(knowledge.some(k=>k.prompt.toLowerCase()===question.toLowerCase()))log("Domanda già presente: salto.");
-     else{
-      log("Ricerca: "+question);
-      let pages=[];
-      try{pages=await wikipediaSearch(question,trainingController.signal);}
-      catch(e){if(e.name==="AbortError")throw e;log("Wikipedia: "+e.message);}
-      if(stopRequested)break;
-      if(pages.length){
-       const page=pages[0];let answer=page.extract;let provider="Wikipedia";
-       try{
-        const ai=await askAI("Rispondi in italiano alla domanda usando queste informazioni di Wikipedia. Non inventare fatti.\nDOMANDA: "+question+"\nARTICOLO: "+page.title+"\n"+page.extract,trainingController.signal);
-        answer=ai.answer+"\n\nFonte: Wikipedia — "+page.url;provider=ai.provider+" + Wikipedia";
-       }catch(e){if(e.name==="AbortError")throw e;log("Salvo il testo originale di Wikipedia.");}
-       saveEntry(question,answer,provider);log("Conoscenza salvata: "+page.title);
-       queueFollowupQuestions(page.title,wikiFollowups(page));
-      }else{
-       const result=await askAI("Rispondi in italiano alla seguente domanda. Se non conosci la risposta, dichiaralo chiaramente e non inventare.\n"+question,trainingController.signal);
-       saveEntry(question,result.answer,result.provider);log("Risposta salvata tramite "+result.provider+".");
-      }
-      if($("map").classList.contains("active"))renderMap();
-     }
+     await trainGroq();
     }
    }catch(e){
     if(e.name==="AbortError")break;
-    log("Errore: "+e.message);await sleep(1800);
+    log("Errore: "+e.message);
    }
-   await sleep(mode==="wiki"?1200:CONFIG.delay);
+
+   await wait(1000);
   }
  }finally{
-  busy=false;trainingController=null;
-  $("startApiTrain").disabled=false;$("startWikiTrain").disabled=false;$("stopTrain").disabled=true;
-  $("trainingStatus").textContent="Addestramento fermato. "+knowledge.length+" conoscenze salvate.";
-  log("Addestramento terminato. Le conoscenze salvate restano disponibili.");updateStats();
+  training=false;
+  controller=null;
+  $("startWiki").disabled=false;
+  $("startGroq").disabled=false;
+  $("stopTrain").disabled=true;
+  $("trainingStatus").textContent="Apprendimento fermato.";
+  log("Apprendimento terminato.");
  }
 }
-$("startApiTrain").onclick=()=>startTraining("api");
-$("startWikiTrain").onclick=()=>startTraining("wiki");
+
+$("startWiki").onclick=()=>startTraining("wiki");
+$("startGroq").onclick=()=>startTraining("groq");
+
 $("stopTrain").onclick=()=>{
- stopRequested=true;
- if(trainingController)trainingController.abort();
- $("trainingStatus").textContent="Arresto in corso...";log("Arresto richiesto...");
+ stopTraining=true;
+ if(controller)controller.abort();
 };
 
-/* CHAT */
-
-function findRelevant(question){
- const qw=words(question);
- return knowledge.map(k=>{
-  const kw=words(k.prompt+" "+k.response);let score=0;
-  qw.forEach(w=>{if(kw.has(w))score++;});
-  return{k,score};
- }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,6).map(x=>x.k);
-}
-function addMessage(text,type,meta,save=true){
- const div=document.createElement("div");div.className="msg "+type;
- const bubble=document.createElement("div");bubble.className="bubble";bubble.textContent=text;
- const m=document.createElement("div");m.className="meta";m.textContent=meta||"";
- div.append(bubble,m);$("messages").appendChild(div);
- div.scrollIntoView({behavior:"smooth",block:"end"});
- if(save){conversation.push({text,type,meta:meta||"",date:new Date().toISOString()});saveConversation();}
-}
-async function answerOrAdmitUnknown(question,relevant,signal){
- const context=relevant.map(k=>"DOMANDA MEMORIZZATA: "+k.prompt+"\nRISPOSTA: "+k.response).join("\n\n");
- const prompt="Sei .AI. Valuta se hai informazioni sufficienti e affidabili per rispondere. Non inventare fatti. Se non conosci la risposta imposta known=false. Restituisci SOLO JSON valido: {\"known\":true,\"answer\":\"risposta in italiano\",\"confidence\":0.85,\"topic\":\"argomento\",\"followups\":[\"domanda 1\",\"domanda 2\",\"domanda 3\"]} oppure {\"known\":false,\"answer\":\"\",\"confidence\":0.2,\"topic\":\"argomento\",\"followups\":[]}. confidence tra 0 e 1.\nCONOSCENZE:\n"+(context||"Nessuna.")+"\nDOMANDA:\n"+question;
- const result=await askAI(prompt,signal);
- let raw=result.answer.trim().replace(/^```(?:json)?/i,"").replace(/```$/,"").trim();
- const first=raw.indexOf("{"),last=raw.lastIndexOf("}");
- if(first<0||last<=first)throw new Error("Valutazione AI non valida.");
- let data;
- try{data=JSON.parse(raw.slice(first,last+1));}catch(e){data={known:false,answer:"",confidence:0,topic:question,followups:[]};}
- return{data,provider:result.provider};
-}
-async function sendMessage(){
- const q=$("question").value.trim();if(!q||busy)return;
- busy=true;$("send").disabled=true;$("question").value="";
- if($("empty"))$("empty").remove();
- addMessage(q,"user","Tu");
- const loading=document.createElement("div");loading.className="msg ai";loading.textContent="Sto cercando informazioni...";$("messages").appendChild(loading);
- try{
-  const relevant=findRelevant(q);
-  if(!apiKeys.groq&&!apiKeys.gemini){
-   const pages=await wikipediaSearch(q);loading.remove();
-   if(pages.length){
-    const page=pages[0];const answer=page.extract+"\n\nFonte: Wikipedia — "+page.url;
-    saveEntry(q,answer,"Wikipedia");addMessage(answer,"ai",".AI · Wikipedia");
-    queueFollowupQuestions(page.title,wikiFollowups(page));
-   }else addMessage("Non ho trovato una pagina di Wikipedia pertinente. Prova a formulare la domanda in modo diverso.","ai",".AI · Wikipedia");
-   return;
-  }
-  const assessment=await answerOrAdmitUnknown(q,relevant);
-  const data=assessment.data||{};
-  if(data.known===true&&Number(data.confidence)>=.65&&String(data.answer||"").trim()){
-   loading.remove();addMessage(data.answer.trim(),"ai",".AI · "+assessment.provider);
-   saveEntry(q,data.answer.trim(),assessment.provider);
-   if(Array.isArray(data.followups))queueFollowupQuestions(data.topic||q,data.followups);
-  }else{
-   $("learningStatus").textContent="Non conosco la risposta: cerco su Wikipedia...";
-   let pages=[];
-   try{pages=await wikipediaSearch(q);}catch(e){pages=[];}
-   loading.remove();
-   if(pages.length){
-    const page=pages[0];let answer=page.extract;
-    try{
-     const ai=await askAI("Rispondi alla domanda usando queste informazioni di Wikipedia. Non inventare dettagli.\nDOMANDA: "+q+"\nARTICOLO: "+page.title+"\n"+page.extract);
-     answer=ai.answer;
-    }catch(e){}
-    answer+="\n\nFonte: Wikipedia — "+page.url;
-    saveEntry(q,answer,"Wikipedia");addMessage(answer,"ai",".AI · Ricerca Wikipedia");
-    queueFollowupQuestions(page.title,wikiFollowups(page));
-    $("learningStatus").textContent="Informazioni trovate e salvate nella memoria.";
-   }else{
-    addMessage("Non ho trovato informazioni sufficienti nella memoria o su Wikipedia.","ai",".AI · Ricerca non riuscita");
-    $("learningStatus").textContent="Nessuna risposta affidabile trovata.";
-   }
-  }
- }catch(e){
-  loading.remove();addMessage("Errore durante la ricerca: "+e.message,"ai","Errore");
- }finally{
-  busy=false;$("send").disabled=false;$("question").focus();
- }
-}
-$("send").onclick=sendMessage;
-$("question").addEventListener("keydown",e=>{
- if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage();}
-});
-
-/* MAPPA */
+/* ==========================
+   MAPPA DELLA CONOSCENZA
+========================== */
 
 function renderMap(){
- const svg=$("graph"),tooltip=$("tooltip"),width=800,height=500;
- svg.innerHTML="";tooltip.style.display="none";
- if(!knowledge.length){$("graphInfo").textContent="Nessuna conoscenza memorizzata.";updateStats();return;}
- const n=knowledge.length,cx=width/2,cy=height/2,radius=Math.min(210,Math.max(65,35+n*2.2));
- const positions=new Map();
- knowledge.forEach((k,i)=>{
-  const angle=i/n*Math.PI*2-Math.PI/2;
-  const ring=1+Math.floor(i/Math.max(1,Math.floor(n/40)));
-  const r=Math.min(220,radius+(ring-1)*32);
-  positions.set(k.prompt,{x:cx+Math.cos(angle)*r,y:cy+Math.sin(angle)*r});
+ const svg=$("graph");
+ const tooltip=$("tooltip");
+ svg.innerHTML="";
+ tooltip.style.display="none";
+
+ const items=knowledge.slice(0,150);
+
+ if(!items.length)return;
+
+ const positions={};
+ const cx=400,cy=225;
+ const radius=Math.min(190,50+items.length*2);
+
+ items.forEach((item,i)=>{
+  const angle=i/items.length*Math.PI*2;
+  positions[item.id]={
+   x:cx+Math.cos(angle)*radius,
+   y:cy+Math.sin(angle)*radius
+  };
  });
- let edgeCount=0;
- knowledge.forEach(k=>{
-  (k.links||[]).forEach(target=>{
-   const a=positions.get(k.prompt),b=positions.get(target);if(!a||!b)return;
-   const line=document.createElementNS("http://www.w3.org/2000/svg","line");
-   line.setAttribute("x1",a.x);line.setAttribute("y1",a.y);line.setAttribute("x2",b.x);line.setAttribute("y2",b.y);
-   line.setAttribute("class","graph-line");svg.appendChild(line);edgeCount++;
+
+ items.forEach(item=>{
+  const p=positions[item.id];
+
+  (item.links||[]).forEach(id=>{
+   const target=positions[id];
+   if(!target)return;
+
+   const line=document.createElementNS(
+    "http://www.w3.org/2000/svg","line"
+   );
+
+   line.setAttribute("x1",p.x);
+   line.setAttribute("y1",p.y);
+   line.setAttribute("x2",target.x);
+   line.setAttribute("y2",target.y);
+   line.setAttribute("class","edge");
+   svg.appendChild(line);
   });
  });
- knowledge.forEach(k=>{
-  const p=positions.get(k.prompt);
-  const circle=document.createElementNS("http://www.w3.org/2000/svg","circle");
-  circle.setAttribute("cx",p.x);circle.setAttribute("cy",p.y);
-  circle.setAttribute("r",Math.min(9,5+Math.log2(knowledge.length+1)));
-  circle.setAttribute("class","graph-node");circle.setAttribute("tabindex","0");
-  function showTip(event){
-   tooltip.querySelector("strong").textContent=k.prompt;tooltip.querySelector("p").textContent=k.response;
-   tooltip.style.display="block";const rect=$("graphWrap").getBoundingClientRect();
-   const x=event.clientX?event.clientX-rect.left+12:rect.width/2;
-   const y=event.clientY?event.clientY-rect.top+12:rect.height/2;
-   tooltip.style.left=Math.max(5,Math.min(x,rect.width-300))+"px";
-   tooltip.style.top=Math.max(5,Math.min(y,rect.height-180))+"px";
-  }
-  circle.addEventListener("mouseenter",showTip);circle.addEventListener("mousemove",showTip);
-  circle.addEventListener("mouseleave",()=>tooltip.style.display="none");
-  circle.addEventListener("focus",showTip);circle.addEventListener("blur",()=>tooltip.style.display="none");
+
+ items.forEach(item=>{
+  const p=positions[item.id];
+
+  const circle=document.createElementNS(
+   "http://www.w3.org/2000/svg","circle"
+  );
+
+  circle.setAttribute("cx",p.x);
+  circle.setAttribute("cy",p.y);
+  circle.setAttribute("r",7);
+  circle.setAttribute("class","node");
+
+  circle.addEventListener("mouseenter",()=>{
+   tooltip.style.display="block";
+   tooltip.textContent=item.title+": "+item.text.slice(0,250);
+   tooltip.style.left=Math.min(p.x/800*svg.clientWidth+10,svg.clientWidth-260)+"px";
+   tooltip.style.top=Math.min(p.y/450*svg.clientHeight+10,svg.clientHeight-100)+"px";
+  });
+
+  circle.addEventListener("mouseleave",()=>{
+   tooltip.style.display="none";
+  });
+
   svg.appendChild(circle);
  });
- $("graphInfo").textContent=knowledge.length+" conoscenze visualizzate · "+edgeCount+" collegamenti visualizzati.";
- updateStats();
 }
+
 $("refreshMap").onclick=renderMap;
 
-/* AVVIO */
+/* ==========================
+   INIZIALIZZAZIONE
+========================== */
 
-loadKnowledge();
-loadApiKeys();
-loadConversation();
-loadFollowups();
-updateStats();
-window.addEventListener("beforeunload",()=>{if(trainingController)trainingController.abort();});
+loadData();
+updateMode();
+
 </script>
 </body>
 </html>
