@@ -438,7 +438,7 @@
           "Authorization": "Bearer " + apiKey
         },
         body: JSON.stringify({
-          model: "llama-3.1-8b-instant",
+          model: "llama-3.3-70b-versatile",
           messages: [
             { role: "system", content: "Rispondi in italiano in modo chiaro, utile e conciso." },
             { role: "user", content: prompt }
@@ -453,7 +453,7 @@
     }
 
     async function callGemini(prompt, apiKey) {
-      var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=" + encodeURIComponent(apiKey);
+      var url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey);
       var res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
