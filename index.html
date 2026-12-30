@@ -4,1629 +4,721 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>.AI (8)</title>
+<title>.AI (9)</title>
+
 <style>
-:root {
-    --bg:#fff;
-    --panel:#f5f5f5;
-    --panel2:#ebebeb;
-    --text:#080808;
-    --muted:#777;
-    --border:#d8d8d8;
-    --black:#080808;
-    --white:#fff;
-}
-* {box-sizing:border-box}
-body {
+*{box-sizing:border-box}
+body{
     margin:0;
-    background:var(--bg);
-    color:var(--text);
+    background:#fff;
+    color:#080808;
     font-family:Arial,Helvetica,sans-serif;
     height:100vh;
-    overflow:hidden;
+    overflow:hidden
 }
-button,input,textarea {font:inherit}
-button {
-    border:1px solid var(--border);
-    background:var(--white);
-    color:var(--text);
-    padding:10px 14px;
-    border-radius:9px;
-    cursor:pointer;
+button,input,textarea{font:inherit}
+button{
+    background:#fff;
+    color:#080808;
+    border:1px solid #ccc;
+    padding:11px 17px;
+    border-radius:8px;
+    cursor:pointer
 }
-button:hover {background:var(--panel2)}
-button.primary {
-    background:var(--black);
-    color:var(--white);
-    border-color:var(--black);
-}
-button.primary:hover {opacity:.85}
-input,textarea {
-    background:var(--white);
-    color:var(--text);
-    border:1px solid var(--border);
-    border-radius:9px;
-    padding:11px;
-    outline:none;
-    width:100%;
-}
-input:focus,textarea:focus {border-color:#555}
-.app {
-    display:flex;
-    width:100%;
-    height:100vh;
-}
-.sidebar {
-    width:245px;
-    min-width:245px;
-    border-right:1px solid var(--border);
-    padding:18px 13px;
-    display:flex;
-    flex-direction:column;
-    background:#fafafa;
-}
-.logo {
-    font-size:29px;
-    font-weight:900;
-    letter-spacing:-2px;
-    padding:8px 10px 25px;
-}
-.account {
-    border:1px solid var(--border);
-    border-radius:10px;
-    padding:12px;
-    margin-bottom:20px;
-}
-.account small {color:var(--muted)}
-.account strong {display:block;margin-bottom:5px}
-.nav {
-    display:flex;
-    flex-direction:column;
-    gap:6px;
-}
-.nav button {
-    text-align:left;
-    border:0;
-    background:transparent;
-}
-.nav button.active {
-    background:var(--black);
-    color:white;
-}
-.sidebar-bottom {margin-top:auto}
-.main {
-    flex:1;
-    min-width:0;
-    display:flex;
-    flex-direction:column;
-}
-.topbar {
-    height:62px;
-    border-bottom:1px solid var(--border);
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    padding:0 22px;
-}
-.topbar-title {font-weight:bold}
-.status {font-size:12px;color:var(--muted)}
-.content {
-    flex:1;
-    overflow-y:auto;
-    padding:24px;
-}
-.page {display:none;max-width:1000px;margin:auto}
-.page.active {display:block}
-h1 {font-size:27px;margin:0 0 8px}
-.subtitle {color:var(--muted);margin:0 0 25px;font-size:14px}
-.card {
-    border:1px solid var(--border);
-    border-radius:13px;
-    padding:18px;
-    margin-bottom:15px;
-    background:white;
-}
-.card h3 {margin:0 0 12px}
-.row {
-    display:flex;
-    gap:9px;
-    align-items:center;
-}
-.row > * {min-width:0}
-.stack {display:flex;flex-direction:column;gap:10px}
-.key-item,.knowledge-item,.chat-item,.link-item {
-    border:1px solid var(--border);
-    padding:12px;
-    border-radius:9px;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:10px;
-    margin-top:8px;
-    overflow-wrap:anywhere;
-}
-.key-item span,.knowledge-item span {font-size:13px}
-.key-item button,.knowledge-item button {flex-shrink:0}
-.chat-area {
-    max-width:850px;
-    width:100%;
-    margin:auto;
-    display:flex;
-    flex-direction:column;
-    min-height:100%;
-}
-.messages {
-    flex:1;
-    display:flex;
-    flex-direction:column;
-    gap:16px;
-    padding-bottom:25px;
-}
-.message {
-    max-width:85%;
-    padding:14px 16px;
-    border-radius:14px;
-    line-height:1.55;
-    white-space:pre-wrap;
-    overflow-wrap:anywhere;
-}
-.message.user {
-    align-self:flex-end;
-    background:var(--black);
-    color:white;
-}
-.message.ai {
-    align-self:flex-start;
-    background:var(--panel);
-    border:1px solid var(--border);
-}
-.message small {
-    display:block;
-    font-size:10px;
-    opacity:.6;
-    margin-bottom:5px;
-}
-.composer {
-    position:sticky;
-    bottom:0;
-    background:white;
-    padding:12px 0 4px;
-}
-.composer-box {
-    border:1px solid var(--border);
-    border-radius:14px;
-    padding:9px;
-    display:flex;
-    align-items:flex-end;
-    gap:8px;
-}
-.composer textarea {
-    border:0;
-    resize:none;
-    min-height:43px;
-    max-height:150px;
-}
-.composer textarea:focus {border:0}
-.composer button {height:43px}
-.welcome {
-    text-align:center;
-    margin:auto;
-    padding:50px 10px;
-}
-.welcome h2 {font-size:35px;letter-spacing:-2px}
-.welcome p {color:var(--muted)}
-.muted {color:var(--muted);font-size:13px}
-.danger {color:#111;border-color:#111}
-.empty {color:var(--muted);font-size:13px;padding:12px 0}
-pre {
-    white-space:pre-wrap;
-    overflow-wrap:anywhere;
-}
-#toast {
-    position:fixed;
-    bottom:20px;
-    left:50%;
-    transform:translateX(-50%);
+button:hover{background:#eee}
+button.dark{
     background:#080808;
     color:white;
-    padding:12px 18px;
-    border-radius:9px;
-    display:none;
-    z-index:20;
-    max-width:90%;
-    font-size:13px;
+    border-color:#080808
 }
-.mobile-menu {display:none}
-@media(max-width:700px) {
-    .sidebar {
-        position:fixed;
-        z-index:10;
-        left:-260px;
-        top:0;
-        bottom:0;
-        transition:left .2s;
-        box-shadow:3px 0 15px #0001;
-    }
-    .sidebar.open {left:0}
-    .mobile-menu {display:inline-block}
-    .content {padding:16px}
-    .topbar {padding:0 12px}
-    .message {max-width:95%}
-    .row.wrap-mobile {flex-wrap:wrap}
+button:disabled{opacity:.5;cursor:not-allowed}
+input,textarea{
+    width:100%;
+    padding:13px;
+    border:1px solid #ccc;
+    border-radius:8px;
+    outline:none;
+    background:#fff;
+    color:#080808
+}
+input:focus,textarea:focus{border-color:#080808}
+.app{height:100vh;display:flex;flex-direction:column}
+header{
+    height:65px;
+    border-bottom:1px solid #ddd;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 22px
+}
+.logo{font-size:27px;font-weight:900;letter-spacing:-2px}
+nav{display:flex;gap:7px}
+nav button{border:0}
+nav button.active{background:#080808;color:#fff}
+main{flex:1;min-height:0;display:none}
+main.active{display:flex}
+.chat{
+    width:100%;
+    max-width:850px;
+    margin:auto;
+    height:100%;
+    display:flex;
+    flex-direction:column;
+    padding:20px
+}
+.messages{
+    flex:1;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:15px;
+    padding:10px 0 20px
+}
+.message{
+    max-width:85%;
+    padding:13px 16px;
+    border-radius:12px;
+    line-height:1.55;
+    white-space:pre-wrap;
+    overflow-wrap:anywhere
+}
+.user{align-self:flex-end;background:#080808;color:white}
+.ai{align-self:flex-start;background:#f1f1f1;border:1px solid #e5e5e5}
+.composer{
+    display:flex;
+    gap:9px;
+    padding-top:12px;
+    border-top:1px solid #eee
+}
+.composer textarea{
+    resize:none;
+    min-height:47px;
+    max-height:130px
+}
+.composer button{min-width:55px}
+.welcome{
+    margin:auto;
+    text-align:center;
+    padding:30px
+}
+.welcome h1{font-size:38px;letter-spacing:-2px}
+.welcome p{color:#777}
+.training{
+    width:100%;
+    max-width:650px;
+    margin:auto;
+    padding:25px
+}
+.training h1{font-size:32px;letter-spacing:-1px}
+.training p{color:#777;line-height:1.5}
+.field{margin:22px 0}
+.field label{
+    display:block;
+    font-size:13px;
+    font-weight:bold;
+    margin-bottom:9px
+}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.state{
+    margin-top:25px;
+    border:1px solid #ddd;
+    border-radius:10px;
+    padding:16px
+}
+.state strong{display:block;margin-bottom:7px}
+.status{font-size:13px;color:#777}
+.dot{
+    display:inline-block;
+    width:8px;height:8px;
+    background:#999;
+    border-radius:50%;
+    margin-right:7px
+}
+.dot.on{background:#080808}
+.stats{
+    margin-top:22px;
+    padding-top:17px;
+    border-top:1px solid #eee;
+    font-size:13px;
+    color:#777
+}
+@media(max-width:600px){
+    header{padding:0 12px}
+    .chat{padding:12px}
+    .message{max-width:95%}
+    .training{padding:20px}
+    .logo{font-size:24px}
 }
 </style>
 </head>
+
 <body>
-
 <div class="app">
-<aside class="sidebar" id="sidebar">
+
+<header>
     <div class="logo">.AI</div>
-
-    <div class="account">
-        <small>ACCOUNT LOCALE</small>
-        <strong id="accountName">Utente</strong>
-        <button style="width:100%" onclick="editAccount()">Modifica profilo</button>
-    </div>
-
-    <nav class="nav">
-        <button class="active" data-page="chat" onclick="showPage('chat',this)">◉　Chat</button>
-        <button data-page="knowledge" onclick="showPage('knowledge',this)">▤　Memoria</button>
-        <button data-page="keys" onclick="showPage('keys',this)">⌘　API Groq</button>
-        <button data-page="history" onclick="showPage('history',this)">◷　Conversazioni</button>
-        <button data-page="sources" onclick="showPage('sources',this)">↗　Fonti e collegamenti</button>
-        <button data-page="settings" onclick="showPage('settings',this)">⚙　Impostazioni</button>
+    <nav>
+        <button id="chatTab" class="active" onclick="showPage('chat')">Chat</button>
+        <button id="trainTab" onclick="showPage('train')">Addestra</button>
     </nav>
+</header>
 
-    <div class="sidebar-bottom">
-        <button style="width:100%" onclick="newChat()">＋ Nuova conversazione</button>
-        <p class="muted" style="padding:5px 10px">.AI — Memoria locale</p>
-    </div>
-</aside>
-
-<main class="main">
-    <header class="topbar">
-        <div class="row">
-            <button class="mobile-menu" onclick="toggleSidebar()">☰</button>
-            <span class="topbar-title" id="pageTitle">Chat</span>
+<main id="chatPage" class="active">
+    <div class="chat">
+        <div class="messages" id="messages">
+            <div class="welcome">
+                <h1>Ciao, sono .AI</h1>
+                <p>La tua intelligenza artificiale personale.</p>
+            </div>
         </div>
-        <span class="status" id="status">Pronto</span>
-    </header>
 
-    <div class="content">
-
-        <section class="page active" id="page-chat">
-            <div class="chat-area">
-                <div class="messages" id="messages">
-                    <div class="welcome">
-                        <h2>Ciao, sono .AI</h2>
-                        <p>La tua intelligenza artificiale personale.</p>
-                        <p class="muted">Prima cerco nella memoria, poi utilizzo Groq quando necessario.</p>
-                    </div>
-                </div>
-                <div class="composer">
-                    <div class="composer-box">
-                        <textarea id="userInput" placeholder="Scrivi un messaggio..." rows="1"></textarea>
-                        <button class="primary" onclick="sendMessage()" id="sendButton">➤</button>
-                    </div>
-                    <p class="muted" style="text-align:center">Le conversazioni vengono salvate su questo dispositivo.</p>
-                </div>
-            </div>
-        </section>
-
-        <section class="page" id="page-knowledge">
-            <h1>Memoria</h1>
-            <p class="subtitle">Conoscenze precedentemente addestrate e nuove informazioni.</p>
-
-            <div class="card">
-                <h3>Stato della memoria</h3>
-                <div id="memoryStats" class="muted">Caricamento...</div>
-                <button onclick="runMigration()">Controlla e recupera vecchie conoscenze</button>
-            </div>
-
-            <div class="card">
-                <h3>Aggiungi una conoscenza</h3>
-                <div class="stack">
-                    <input id="knowledgeQuestion" placeholder="Domanda o argomento">
-                    <textarea id="knowledgeAnswer" rows="4" placeholder="Risposta o conoscenza da ricordare"></textarea>
-                    <button class="primary" onclick="addKnowledge()">Salva conoscenza</button>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="row" style="justify-content:space-between">
-                    <h3>Conoscenze salvate</h3>
-                    <input id="knowledgeSearch" style="max-width:220px" placeholder="Cerca..." oninput="renderKnowledge()">
-                </div>
-                <div id="knowledgeList"></div>
-            </div>
-        </section>
-
-        <section class="page" id="page-keys">
-            <h1>API Groq</h1>
-            <p class="subtitle">Puoi aggiungere più chiavi. .AI proverà automaticamente le chiavi disponibili.</p>
-
-            <div class="card">
-                <h3>Aggiungi una chiave API</h3>
-                <div class="row wrap-mobile">
-                    <input id="newKey" type="password" placeholder="gsk_..." autocomplete="off">
-                    <button class="primary" onclick="addKey()">Aggiungi</button>
-                </div>
-                <p class="muted">Le chiavi vengono salvate localmente nel browser.</p>
-            </div>
-
-            <div class="card">
-                <h3>Le tue chiavi</h3>
-                <div id="keysList"></div>
-            </div>
-
-            <div class="card">
-                <h3>Modello</h3>
-                <input id="modelInput" value="openai/gpt-oss-120b">
-                <p class="muted">Modello utilizzato per le richieste a Groq.</p>
-                <button onclick="saveModel()">Salva modello</button>
-            </div>
-        </section>
-
-        <section class="page" id="page-history">
-            <h1>Conversazioni</h1>
-            <p class="subtitle">Le tue chat salvate sul dispositivo.</p>
-            <div class="card">
-                <div id="historyList"></div>
-            </div>
-        </section>
-
-        <section class="page" id="page-sources">
-            <h1>Fonti e collegamenti</h1>
-            <p class="subtitle">Collegamenti recuperati dal vecchio sistema e nuove fonti.</p>
-            <div class="card">
-                <h3>Aggiungi collegamento</h3>
-                <input id="newLink" placeholder="https://...">
-                <button style="margin-top:10px" onclick="addLink()">Aggiungi collegamento</button>
-            </div>
-            <div class="card">
-                <h3>Collegamenti salvati</h3>
-                <div id="linksList"></div>
-            </div>
-        </section>
-
-        <section class="page" id="page-settings">
-            <h1>Impostazioni</h1>
-            <p class="subtitle">Gestione dei dati e del comportamento di .AI.</p>
-
-            <div class="card">
-                <h3>Profilo</h3>
-                <input id="profileInput" placeholder="Nome utente">
-                <button style="margin-top:10px" onclick="saveProfile()">Salva nome</button>
-            </div>
-
-            <div class="card">
-                <h3>Backup</h3>
-                <p class="muted">Esporta conversazioni, conoscenze, collegamenti e impostazioni.</p>
-                <div class="row wrap-mobile">
-                    <button class="primary" onclick="exportBackup()">Esporta backup JSON</button>
-                    <button onclick="document.getElementById('backupFile').click()">Importa backup</button>
-                    <input type="file" id="backupFile" accept=".json,application/json" style="display:none" onchange="importBackup(event)">
-                </div>
-            </div>
-
-            <div class="card">
-                <h3>Memoria e privacy</h3>
-                <p class="muted">I dati sono conservati nel localStorage del browser. Non vengono sincronizzati automaticamente con altri dispositivi.</p>
-                <button class="danger" onclick="clearCurrentChat()">Cancella conversazione corrente</button>
-            </div>
-        </section>
-
+        <div class="composer">
+            <textarea id="question" rows="1" placeholder="Scrivi un messaggio..."></textarea>
+            <button class="dark" id="sendBtn" onclick="sendMessage()">➤</button>
+        </div>
     </div>
 </main>
-</div>
 
-<div id="toast"></div>
+<main id="trainPage">
+    <div class="training">
+        <h1>Addestra .AI</h1>
+        <p>
+            Inserisci la tua chiave API Groq e avvia l'apprendimento.
+            Quando l'apprendimento è attivo, .AI salva automaticamente
+            le conversazioni nella propria memoria.
+        </p>
+
+        <div class="field">
+            <label>CHIAVE API GROQ</label>
+            <input id="apiKey" type="password" placeholder="Inserisci la tua chiave Groq">
+        </div>
+
+        <div class="actions">
+            <button class="dark" id="startBtn" onclick="startTraining()">Addestra</button>
+            <button id="stopBtn" onclick="stopTraining()">Termina</button>
+        </div>
+
+        <div class="state">
+            <strong><span class="dot" id="stateDot"></span><span id="stateText">Apprendimento terminato</span></strong>
+            <div class="status" id="stateDescription">
+                Avvia l'apprendimento per salvare automaticamente le nuove conoscenze.
+            </div>
+        </div>
+
+        <div class="stats">
+            <div>Conoscenze salvate: <strong id="knowledgeCount">0</strong></div>
+            <div style="margin-top:8px">Conversazioni apprese: <strong id="conversationCount">0</strong></div>
+            <div style="margin-top:8px">Argomenti riconosciuti: <strong id="topicCount">0</strong></div>
+        </div>
+    </div>
+</main>
+
+</div>
 
 <script>
 "use strict";
 
-/* =====================================
-   CONFIGURAZIONE E MEMORIA
-===================================== */
+/* =========================================
+   ARCHIVIO LOCALE
+========================================= */
 
-const STORAGE = {
-    knowledge: "dotai_local_knowledge_v1",
-    links: "dotai_local_links_v1",
-    chats: "dotai_local_chats_v1",
-    keys: "dotai_local_keys_v1",
-    settings: "dotai_local_settings_v1",
-    rotation: "dotai_local_rotation_v1",
-    updated: "dotai_local_updated_v1"
+const DB = {
+    key:"dotai_api_key_v4",
+    training:"dotai_training_active_v4",
+    knowledge:"dotai_knowledge_v4_local",
+    conversations:"dotai_conversations_v4",
+    oldKnowledge:"dotai_knowledge_v3",
+    oldLinks:"dotai_links_v3",
+    oldUpdated:"dotai_updated_v3"
 };
 
-const OLD_STORAGE = {
-    knowledge: "dotai_knowledge_v3",
-    links: "dotai_links_v3",
-    updated: "dotai_updated_v3"
-};
-
-let knowledge = [];
-let links = [];
-let chats = [];
-let keys = [];
-let settings = {
-    username:"Utente",
-    model:"openai/gpt-oss-120b"
-};
-let currentChatId = null;
+let apiKey = localStorage.getItem(DB.key) || "";
+let trainingActive = localStorage.getItem(DB.training)==="true";
+let knowledge = loadJSON(DB.knowledge,[]);
+let conversations = loadJSON(DB.conversations,[]);
 let busy = false;
 
-function readJSON(key, fallback) {
-    try {
-        const value = localStorage.getItem(key);
-        if (value === null) return fallback;
-        return JSON.parse(value);
-    } catch (error) {
-        console.warn("Errore lettura:", key, error);
+function loadJSON(key,fallback){
+    try{
+        const data=localStorage.getItem(key);
+        return data===null?fallback:JSON.parse(data);
+    }catch{
         return fallback;
     }
 }
 
-function saveAll() {
-    localStorage.setItem(STORAGE.knowledge, JSON.stringify(knowledge));
-    localStorage.setItem(STORAGE.links, JSON.stringify(links));
-    localStorage.setItem(STORAGE.chats, JSON.stringify(chats));
-    localStorage.setItem(STORAGE.keys, JSON.stringify(keys));
-    localStorage.setItem(STORAGE.settings, JSON.stringify(settings));
-    localStorage.setItem(STORAGE.updated, new Date().toISOString());
+function saveKnowledge(){
+    localStorage.setItem(DB.knowledge,JSON.stringify(knowledge));
 }
 
-function safeId() {
-    return Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+function saveConversations(){
+    localStorage.setItem(DB.conversations,JSON.stringify(conversations));
 }
 
-function normalizeText(value) {
-    return String(value ?? "").trim();
+function saveKey(){
+    apiKey=document.getElementById("apiKey").value.trim();
+    localStorage.setItem(DB.key,apiKey);
 }
 
-function normalizeKnowledge(item) {
-    if (typeof item === "string") {
+function id(){
+    return Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+}
+
+/* =========================================
+   RECUPERO VECCHIO ADDESTRAMENTO
+========================================= */
+
+function normalizeKnowledge(item){
+    if(typeof item==="string"){
         return {
-            id:safeId(),
-            prompt:"Conoscenza importata",
-            response:item,
-            provider:"legacy",
-            credibility:null,
-            links:[],
+            id:id(),
+            topic:"Generale",
+            question:"Conoscenza precedente",
+            answer:item,
             date:new Date().toISOString()
         };
     }
 
-    if (!item || typeof item !== "object") return null;
+    if(!item||typeof item!=="object")return null;
 
-    const prompt = normalizeText(
-        item.prompt ??
-        item.question ??
-        item.domanda ??
-        item.title ??
-        item.topic ??
-        item.argomento ??
-        item.name ??
-        ""
+    const question=String(
+        item.question??item.prompt??item.domanda??item.title??item.topic??""
     );
 
-    const response = normalizeText(
-        item.response ??
-        item.answer ??
-        item.risposta ??
-        item.content ??
-        item.text ??
-        item.conoscenza ??
-        item.value ??
-        ""
+    const answer=String(
+        item.answer??item.response??item.risposta??item.content??item.text??item.value??""
     );
 
-    if (!prompt && !response) return null;
-
-    let itemLinks = item.links ?? item.urls ?? item.sources ?? [];
-
-    if (typeof itemLinks === "string") {
-        itemLinks = [itemLinks];
-    }
-
-    if (!Array.isArray(itemLinks)) itemLinks = [];
+    if(!question&&!answer)return null;
 
     return {
-        id:item.id || safeId(),
-        prompt:prompt || "Conoscenza importata",
-        response:response || prompt,
-        provider:item.provider || item.source || "legacy",
-        credibility:item.credibility ?? null,
-        links:itemLinks.filter(x => typeof x === "string"),
-        date:item.date || item.createdAt || new Date().toISOString()
+        id:item.id||id(),
+        topic:item.topic||item.argomento||detectTopic(question+" "+answer),
+        question:question||"Conoscenza importata",
+        answer:answer||question,
+        date:item.date||item.createdAt||new Date().toISOString()
     };
 }
 
-function getOldKnowledge() {
-    const raw = readJSON(OLD_STORAGE.knowledge, []);
-    const output = [];
+function migrateOldKnowledge(){
+    const old=loadJSON(DB.oldKnowledge,[]);
+    const imported=[];
 
-    function collect(value) {
-        if (Array.isArray(value)) {
+    function collect(value){
+        if(Array.isArray(value)){
             value.forEach(collect);
             return;
         }
 
-        if (typeof value === "string") {
-            const item = normalizeKnowledge(value);
-            if (item) output.push(item);
+        if(typeof value==="string"){
+            const item=normalizeKnowledge(value);
+            if(item)imported.push(item);
             return;
         }
 
-        if (!value || typeof value !== "object") return;
+        if(!value||typeof value!=="object")return;
 
-        if (
-            value.prompt !== undefined ||
-            value.question !== undefined ||
-            value.domanda !== undefined ||
-            value.response !== undefined ||
-            value.answer !== undefined ||
-            value.risposta !== undefined ||
-            value.content !== undefined ||
-            value.text !== undefined
-        ) {
-            const item = normalizeKnowledge(value);
-            if (item) output.push(item);
+        if(
+            value.prompt!==undefined||
+            value.question!==undefined||
+            value.response!==undefined||
+            value.answer!==undefined||
+            value.content!==undefined||
+            value.text!==undefined
+        ){
+            const item=normalizeKnowledge(value);
+            if(item)imported.push(item);
             return;
         }
 
-        Object.entries(value).forEach(([key, val]) => {
-            if (typeof val === "string") {
-                const item = normalizeKnowledge({
-                    prompt:key,
-                    response:val
+        for(const [key,val] of Object.entries(value)){
+            if(typeof val==="string"){
+                const item=normalizeKnowledge({
+                    question:key,
+                    answer:val
                 });
-                if (item) output.push(item);
-            } else {
+                if(item)imported.push(item);
+            }else{
                 collect(val);
             }
-        });
-    }
-
-    collect(raw);
-    return output;
-}
-
-function fingerprint(item) {
-    return (
-        normalizeText(item.prompt).toLowerCase().replace(/\s+/g," ") +
-        "||" +
-        normalizeText(item.response).toLowerCase().replace(/\s+/g," ")
-    );
-}
-
-/* =====================================
-   MIGRAZIONE AUTOMATICA
-===================================== */
-
-function migrateOldData() {
-    let importedKnowledge = 0;
-    let importedLinks = 0;
-
-    const oldKnowledge = getOldKnowledge();
-    const known = new Set(knowledge.map(fingerprint));
-
-    for (const item of oldKnowledge) {
-        const fp = fingerprint(item);
-
-        if (!known.has(fp)) {
-            knowledge.push(item);
-            known.add(fp);
-            importedKnowledge++;
         }
     }
 
-    const oldLinks = readJSON(OLD_STORAGE.links, []);
+    collect(old);
 
-    function addOldLink(value) {
-        let url = "";
+    let count=0;
 
-        if (typeof value === "string") {
-            url = value;
-        } else if (value && typeof value === "object") {
-            url = value.url || value.href || value.link || value.uri || "";
-        }
-
-        url = normalizeText(url);
-        if (!url) return;
-
-        const exists = links.some(x =>
-            normalizeText(x.url).toLowerCase() === url.toLowerCase()
+    for(const item of imported){
+        const duplicate=knowledge.some(k=>
+            normalize(k.question)===normalize(item.question)&&
+            normalize(k.answer)===normalize(item.answer)
         );
 
-        if (!exists) {
-            links.push({
-                id:safeId(),
-                url,
-                title:typeof value === "object" ? (value.title || value.name || "") : "",
-                date:new Date().toISOString(),
-                imported:true
-            });
-            importedLinks++;
+        if(!duplicate){
+            knowledge.push(item);
+            count++;
         }
     }
 
-    if (Array.isArray(oldLinks)) {
-        oldLinks.forEach(addOldLink);
-    } else if (typeof oldLinks === "string") {
-        addOldLink(oldLinks);
-    } else if (oldLinks && typeof oldLinks === "object") {
-        Object.values(oldLinks).forEach(addOldLink);
-    }
+    saveKnowledge();
 
-    const oldUpdated = localStorage.getItem(OLD_STORAGE.updated);
-
-    if (oldUpdated && !localStorage.getItem("dotai_legacy_updated_metadata")) {
-        localStorage.setItem("dotai_legacy_updated_metadata", oldUpdated);
-    }
-
-    saveAll();
-
-    return {importedKnowledge,importedLinks};
+    return count;
 }
 
-function runMigration() {
-    const result = migrateOldData();
-
-    renderKnowledge();
-    renderLinks();
-    renderMemoryStats();
-
-    toast(
-        "Recuperate " + result.importedKnowledge +
-        " conoscenze e " + result.importedLinks + " collegamenti."
-    );
-}
-
-/* =====================================
-   INIZIALIZZAZIONE
-===================================== */
-
-function init() {
-    knowledge = readJSON(STORAGE.knowledge, []);
-    links = readJSON(STORAGE.links, []);
-    chats = readJSON(STORAGE.chats, []);
-    keys = readJSON(STORAGE.keys, []);
-    settings = {
-        ...settings,
-        ...readJSON(STORAGE.settings, {})
-    };
-
-    if (!Array.isArray(knowledge)) knowledge = [];
-    if (!Array.isArray(links)) links = [];
-    if (!Array.isArray(chats)) chats = [];
-    if (!Array.isArray(keys)) keys = [];
-
-    knowledge = knowledge.map(normalizeKnowledge).filter(Boolean);
-
-    migrateOldData();
-
-    document.getElementById("accountName").textContent = settings.username;
-    document.getElementById("profileInput").value = settings.username;
-    document.getElementById("modelInput").value = settings.model;
-
-    if (chats.length) {
-        currentChatId = chats[chats.length-1].id;
-        renderChat();
-    } else {
-        newChat(false);
-    }
-
-    renderKeys();
-    renderKnowledge();
-    renderHistory();
-    renderLinks();
-    renderMemoryStats();
-}
-
-document.addEventListener("DOMContentLoaded", init);
-
-/* =====================================
-   NAVIGAZIONE
-===================================== */
-
-const pageNames = {
-    chat:"Chat",
-    knowledge:"Memoria",
-    keys:"API Groq",
-    history:"Conversazioni",
-    sources:"Fonti e collegamenti",
-    settings:"Impostazioni"
-};
-
-function showPage(name, button) {
-    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-    document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
-
-    document.getElementById("page-"+name).classList.add("active");
-
-    const navButton = button ||
-        document.querySelector('.nav button[data-page="'+name+'"]');
-
-    if (navButton) navButton.classList.add("active");
-
-    document.getElementById("pageTitle").textContent = pageNames[name] || name;
-
-    document.getElementById("sidebar").classList.remove("open");
-
-    if (name === "history") renderHistory();
-    if (name === "knowledge") renderKnowledge();
-    if (name === "keys") renderKeys();
-    if (name === "sources") renderLinks();
-}
-
-function toggleSidebar() {
-    document.getElementById("sidebar").classList.toggle("open");
-}
-
-function toast(message) {
-    const el = document.getElementById("toast");
-    el.textContent = message;
-    el.style.display = "block";
-    clearTimeout(toast.timer);
-    toast.timer = setTimeout(() => el.style.display="none",2800);
-}
-
-/* =====================================
-   PROFILO
-===================================== */
-
-function editAccount() {
-    showPage("settings");
-    document.getElementById("profileInput").focus();
-}
-
-function saveProfile() {
-    settings.username =
-        normalizeText(document.getElementById("profileInput").value) || "Utente";
-
-    saveAll();
-    document.getElementById("accountName").textContent = settings.username;
-    toast("Profilo salvato.");
-}
-
-/* =====================================
-   API GROQ
-===================================== */
-
-function addKey() {
-    const value = normalizeText(document.getElementById("newKey").value);
-
-    if (!value) {
-        toast("Inserisci una chiave API.");
-        return;
-    }
-
-    if (keys.some(k => k.value === value)) {
-        toast("Questa chiave è già presente.");
-        return;
-    }
-
-    keys.push({
-        id:safeId(),
-        value,
-        active:true,
-        cooldownUntil:0,
-        errors:0
-    });
-
-    document.getElementById("newKey").value = "";
-    saveAll();
-    renderKeys();
-    toast("Chiave aggiunta.");
-}
-
-function removeKey(id) {
-    if (!confirm("Vuoi eliminare questa chiave?")) return;
-    keys = keys.filter(k => k.id !== id);
-    saveAll();
-    renderKeys();
-}
-
-function toggleKey(id) {
-    const key = keys.find(k => k.id === id);
-    if (!key) return;
-    key.active = !key.active;
-    saveAll();
-    renderKeys();
-}
-
-function renderKeys() {
-    const el = document.getElementById("keysList");
-
-    if (!keys.length) {
-        el.innerHTML = '<div class="empty">Nessuna chiave API inserita.</div>';
-        return;
-    }
-
-    el.innerHTML = "";
-
-    keys.forEach((key,index) => {
-        const div = document.createElement("div");
-        div.className = "key-item";
-
-        const info = document.createElement("span");
-        info.textContent =
-            "Chiave " + (index+1) + " · " +
-            (key.active ? "Attiva" : "Disattivata") + " · " +
-            "••••••" + key.value.slice(-4);
-
-        const controls = document.createElement("div");
-        controls.className = "row";
-
-        const toggle = document.createElement("button");
-        toggle.textContent = key.active ? "Disattiva" : "Attiva";
-        toggle.onclick = () => toggleKey(key.id);
-
-        const remove = document.createElement("button");
-        remove.textContent = "Elimina";
-        remove.onclick = () => removeKey(key.id);
-
-        controls.append(toggle,remove);
-        div.append(info,controls);
-        el.append(div);
-    });
-}
-
-function saveModel() {
-    settings.model =
-        normalizeText(document.getElementById("modelInput").value) ||
-        "openai/gpt-oss-120b";
-
-    saveAll();
-    toast("Modello salvato.");
-}
-
-function getAvailableKey() {
-    const now = Date.now();
-
-    return keys.find(k =>
-        k.active && (!k.cooldownUntil || k.cooldownUntil < now)
-    );
-}
-
-async function groqRequest(messages) {
-    const attempted = new Set();
-    let lastError = null;
-
-    for (let attempt=0; attempt<keys.length; attempt++) {
-        const key = getAvailableKey();
-
-        if (!key || attempted.has(key.id)) break;
-        attempted.add(key.id);
-
-        try {
-            document.getElementById("status").textContent = "Groq in elaborazione...";
-
-            const response = await fetch(
-                "https://api.groq.com/openai/v1/chat/completions",
-                {
-                    method:"POST",
-                    headers:{
-                        "Content-Type":"application/json",
-                        "Authorization":"Bearer "+key.value
-                    },
-                    body:JSON.stringify({
-                        model:settings.model,
-                        messages,
-                        temperature:0.7,
-                        max_tokens:4096
-                    })
-                }
-            );
-
-            if (!response.ok) {
-                const detail = await response.text();
-
-                if (response.status === 429) {
-                    key.cooldownUntil = Date.now() + 60000;
-                    lastError = "Limite temporaneo raggiunto (429).";
-                    continue;
-                }
-
-                if (response.status === 401 || response.status === 403) {
-                    key.cooldownUntil = Date.now() + 300000;
-                    lastError = "Chiave API non valida o non autorizzata.";
-                    continue;
-                }
-
-                lastError = "Errore Groq " + response.status + ": " + detail.slice(0,250);
-                continue;
-            }
-
-            const data = await response.json();
-            const answer = data?.choices?.[0]?.message?.content;
-
-            if (!answer) throw new Error("Risposta vuota da Groq.");
-
-            key.errors = 0;
-            key.cooldownUntil = 0;
-            saveAll();
-
-            document.getElementById("status").textContent = "Pronto";
-            return answer;
-
-        } catch (error) {
-            lastError = error.message || "Errore di connessione.";
-        }
-    }
-
-    document.getElementById("status").textContent = "Errore";
-    throw new Error(lastError || "Nessuna chiave API disponibile.");
-}
-
-/* =====================================
-   MEMORIA: RICERCA
-===================================== */
-
-function tokenize(text) {
-    return normalizeText(text)
+/* =========================================
+   ARGOMENTI
+========================================= */
+
+function normalize(text){
+    return String(text||"")
         .toLowerCase()
         .replace(/[^\p{L}\p{N}\s]/gu," ")
-        .split(/\s+/)
-        .filter(x => x.length > 2);
+        .replace(/\s+/g," ")
+        .trim();
 }
 
-function searchMemory(query) {
-    const terms = tokenize(query);
-    if (!terms.length) return [];
+function detectTopic(text){
+    const t=normalize(text);
 
-    const scored = knowledge.map(item => {
-        const content = (item.prompt+" "+item.response).toLowerCase();
-        let score = 0;
+    const topics={
+        "HTML":["html","tag","div","doctype","head","body","form","input"],
+        "CSS":["css","flexbox","grid","margin","padding","stylesheet","selector"],
+        "JavaScript":["javascript","js","function","const","let","array","async","promise"],
+        "Python":["python","django","flask","pandas","def ","import "],
+        "Arduino":["arduino","sensore","led","resistenza","microcontrollore","elegoo"],
+        "Matematica":["matematica","equazione","geometria","radice","integrale"],
+        "Informatica":["computer","algoritmo","database","programmazione","software"],
+        "Scienze":["scienze","fisica","chimica","biologia"],
+        "Storia":["storia","guerra","impero","rivoluzione","medioevo"],
+        "Italiano":["grammatica","letteratura","poesia","analisi logica"]
+    };
 
-        for (const term of terms) {
-            if (content.includes(term)) score++;
+    let best="Generale";
+    let max=0;
+
+    for(const [topic,words] of Object.entries(topics)){
+        let score=0;
+        for(const word of words){
+            if(t.includes(normalize(word)))score++;
+        }
+        if(score>max){
+            max=score;
+            best=topic;
+        }
+    }
+
+    return best;
+}
+
+/* =========================================
+   RICERCA NELLA MEMORIA
+========================================= */
+
+function searchMemory(query){
+    const words=normalize(query).split(" ").filter(w=>w.length>2);
+
+    if(!words.length)return [];
+
+    return knowledge.map(item=>{
+        const text=normalize(
+            item.topic+" "+item.question+" "+item.answer
+        );
+
+        let score=0;
+
+        for(const word of words){
+            if(text.includes(word))score++;
         }
 
-        const q = normalizeText(query).toLowerCase();
-        if (normalizeText(item.prompt).toLowerCase() === q) score += 5;
+        const topic=detectTopic(query);
+        if(topic!=="Generale"&&normalize(item.topic)===normalize(topic)){
+            score+=3;
+        }
 
         return {item,score};
-    });
-
-    return scored
-        .filter(x => x.score > 0)
-        .sort((a,b) => b.score-a.score)
-        .slice(0,5)
-        .map(x => x.item);
+    })
+    .filter(x=>x.score>=1)
+    .sort((a,b)=>b.score-a.score)
+    .slice(0,8)
+    .map(x=>x.item);
 }
 
-function memoryContext(query) {
-    const results = searchMemory(query);
+function buildMemory(query){
+    const found=searchMemory(query);
 
-    if (!results.length) return "";
+    if(!found.length)return "Nessuna conoscenza specifica trovata.";
 
-    return results.map((item,index) =>
-        "CONOSCENZA "+(index+1)+
-        "\nDomanda: "+item.prompt+
-        "\nRisposta: "+item.response
+    return found.map((item,i)=>
+        "INFORMAZIONE "+(i+1)+
+        "\nArgomento: "+item.topic+
+        "\nDomanda: "+item.question+
+        "\nConoscenza: "+item.answer
     ).join("\n\n");
 }
 
-/* =====================================
-   WIKIPEDIA
-===================================== */
+/* =========================================
+   APPRENDIMENTO CONTINUO
+========================================= */
 
-async function searchWikipedia(query) {
-    try {
-        const url =
-            "https://it.wikipedia.org/w/api.php?action=query" +
-            "&generator=search&gsrsearch="+encodeURIComponent(query) +
-            "&gsrlimit=3&prop=extracts&exintro=1&explaintext=1" +
-            "&format=json&origin=*";
+function learnFromConversation(question,answer){
+    if(!trainingActive)return;
 
-        const response = await fetch(url);
-        if (!response.ok) throw new Error("Wikipedia non disponibile.");
+    const topic=detectTopic(question+" "+answer);
 
-        const data = await response.json();
-        const pages = Object.values(data.query?.pages || {});
-
-        if (!pages.length) return "Non ho trovato risultati su Wikipedia.";
-
-        return pages.map(p =>
-            p.title+"\n"+(p.extract || "").slice(0,1800)+
-            "\nhttps://it.wikipedia.org/?curid="+p.pageid
-        ).join("\n\n");
-    } catch (error) {
-        return "Non sono riuscito a consultare Wikipedia: "+error.message;
-    }
-}
-
-/* =====================================
-   CONVERSAZIONI
-===================================== */
-
-function currentChat() {
-    return chats.find(c => c.id === currentChatId);
-}
-
-function newChat(show=true) {
-    const chat = {
-        id:safeId(),
-        title:"Nuova conversazione",
-        messages:[],
-        createdAt:new Date().toISOString(),
-        updatedAt:new Date().toISOString()
+    const item={
+        id:id(),
+        topic,
+        question,
+        answer,
+        date:new Date().toISOString()
     };
 
-    chats.push(chat);
-    currentChatId = chat.id;
-    saveAll();
-    renderChat();
-    renderHistory();
+    const duplicate=knowledge.some(k=>
+        normalize(k.question)===normalize(question)&&
+        normalize(k.answer)===normalize(answer)
+    );
 
-    if (show) showPage("chat");
-}
-
-function saveChat() {
-    const chat = currentChat();
-    if (!chat) return;
-
-    chat.updatedAt = new Date().toISOString();
-
-    if (chat.messages.length) {
-        const firstUser = chat.messages.find(m => m.role==="user");
-        if (firstUser) {
-            chat.title = firstUser.content.slice(0,45);
-        }
+    if(!duplicate){
+        knowledge.push(item);
+        saveKnowledge();
     }
 
-    saveAll();
-}
-
-function renderChat() {
-    const container = document.getElementById("messages");
-    container.innerHTML = "";
-
-    const chat = currentChat();
-
-    if (!chat || !chat.messages.length) {
-        const welcome = document.createElement("div");
-        welcome.className = "welcome";
-
-        const title = document.createElement("h2");
-        title.textContent = "Ciao, sono .AI";
-
-        const p = document.createElement("p");
-        p.textContent = "La tua intelligenza artificiale personale.";
-
-        const p2 = document.createElement("p");
-        p2.className = "muted";
-        p2.textContent = "Prima cerco nella memoria, poi utilizzo Groq quando necessario.";
-
-        welcome.append(title,p,p2);
-        container.append(welcome);
-        return;
-    }
-
-    chat.messages.forEach(message => {
-        addMessageToDOM(message.role,message.content,false);
-    });
-
-    container.scrollTop = container.scrollHeight;
-}
-
-function addMessageToDOM(role,content,scroll=true) {
-    const container = document.getElementById("messages");
-    const div = document.createElement("div");
-
-    div.className = "message " + (role==="user" ? "user" : "ai");
-
-    const label = document.createElement("small");
-    label.textContent = role==="user" ? "TU" : ".AI";
-
-    const body = document.createElement("div");
-    body.textContent = content;
-
-    div.append(label,body);
-    container.append(div);
-
-    if (scroll) div.scrollIntoView({behavior:"smooth",block:"end"});
-}
-
-function addChatMessage(role,content) {
-    const chat = currentChat();
-    if (!chat) return;
-
-    chat.messages.push({
-        role,
-        content,
+    conversations.push({
+        id:id(),
+        topic,
+        question,
+        answer,
         date:new Date().toISOString()
     });
 
-    saveChat();
-    addMessageToDOM(role,content);
+    saveConversations();
+    updateStats();
 }
 
-/* =====================================
-   INVIO MESSAGGIO
-===================================== */
+/* =========================================
+   GROQ
+========================================= */
 
-async function sendMessage() {
-    if (busy) return;
+async function askGroq(messages){
+    if(!apiKey){
+        throw new Error("Inserisci prima la chiave API nella sezione Addestra.");
+    }
 
-    const input = document.getElementById("userInput");
-    const question = normalizeText(input.value);
+    const response=await fetch(
+        "https://api.groq.com/openai/v1/chat/completions",
+        {
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json",
+                "Authorization":"Bearer "+apiKey
+            },
+            body:JSON.stringify({
+                model:"openai/gpt-oss-120b",
+                messages:messages,
+                temperature:0.65,
+                max_tokens:4096
+            })
+        }
+    );
 
-    if (!question) return;
+    const data=await response.json();
 
-    if (!currentChat()) newChat(false);
+    if(!response.ok){
+        throw new Error(
+            data?.error?.message||"Errore API Groq: "+response.status
+        );
+    }
 
-    input.value = "";
-    busy = true;
-    document.getElementById("sendButton").disabled = true;
+    return data.choices?.[0]?.message?.content||
+        "Non ho ricevuto una risposta valida.";
+}
 
-    addChatMessage("user",question);
+/* =========================================
+   CHAT
+========================================= */
 
-    try {
-        const context = memoryContext(question);
+const chatMessages=[];
 
-        let systemPrompt =
+function addMessage(role,text){
+    const container=document.getElementById("messages");
+
+    const welcome=container.querySelector(".welcome");
+    if(welcome)welcome.remove();
+
+    const div=document.createElement("div");
+    div.className="message "+(role==="user"?"user":"ai");
+    div.textContent=text;
+
+    container.appendChild(div);
+    container.scrollTop=container.scrollHeight;
+}
+
+async function sendMessage(){
+    if(busy)return;
+
+    const input=document.getElementById("question");
+    const question=input.value.trim();
+
+    if(!question)return;
+
+    if(!apiKey){
+        showPage("train");
+        alert("Inserisci la tua chiave API Groq nella sezione Addestra.");
+        return;
+    }
+
+    input.value="";
+    busy=true;
+
+    document.getElementById("sendBtn").disabled=true;
+
+    addMessage("user",question);
+    chatMessages.push({role:"user",content:question});
+
+    try{
+        const memory=buildMemory(question);
+
+        const system=
 `Sei .AI, un'intelligenza artificiale personale.
-Rispondi in italiano, in modo chiaro, preciso e utile.
+Rispondi in italiano.
+Rispondi in modo preciso, chiaro e utile.
 Non inventare informazioni.
-Hai accesso a una memoria interna che può contenere conoscenze precedentemente addestrate.
-Se le conoscenze fornite sono pertinenti, usale come fonte prioritaria.
-Se la memoria non contiene informazioni sufficienti, rispondi usando le tue conoscenze generali.
-Quando serve una verifica su informazioni enciclopediche, puoi richiedere Wikipedia scrivendo ESATTAMENTE:
-[CERCA_WIKIPEDIA: argomento]
-Non mostrare codice HTML completo se l'utente non lo richiede.
-Usa Markdown semplice quando serve.`;
+Hai una memoria permanente che contiene conoscenze raccolte dalle conversazioni precedenti.
+Usa prioritariamente le informazioni pertinenti della memoria.
+Se la memoria contiene informazioni sullo stesso argomento, utilizzale per migliorare la risposta.
+Se l'utente parla di HTML, CSS, JavaScript o un altro linguaggio, resta concentrato su quell'argomento.
+Non dichiarare di avere modificato i tuoi pesi o di essere stato addestrato realmente.
+Non restituire una pagina HTML intera se l'utente non la richiede.
+Puoi fornire codice quando richiesto.
 
-        if (context) {
-            systemPrompt += "\n\nMEMORIA INTERNA DISPONIBILE:\n"+context;
-        }
+MEMORIA DISPONIBILE:
+${memory}
 
-        const chat = currentChat();
+STATO APPRENDIMENTO:
+${trainingActive?"ATTIVO: le nuove conversazioni verranno salvate automaticamente nella memoria.":"INATTIVO: non salvare nuove conoscenze."}`;
 
-        const messages = [
-            {role:"system",content:systemPrompt},
-            ...chat.messages
-                .filter(m => m.role==="user" || m.role==="assistant")
-                .slice(-20)
-                .map(m => ({role:m.role,content:m.content}))
-        ];
+        const history=chatMessages.slice(-20);
 
-        let answer;
+        const answer=await askGroq([
+            {role:"system",content:system},
+            ...history
+        ]);
 
-        if (keys.filter(k => k.active).length) {
-            answer = await groqRequest(messages);
+        addMessage("assistant",answer);
+        chatMessages.push({role:"assistant",content:answer});
 
-            const wikiMatch = answer.match(/\[CERCA_WIKIPEDIA:\s*(.*?)\]/i);
+        // Apprendimento immediato, solo se attivato.
+        learnFromConversation(question,answer);
 
-            if (wikiMatch) {
-                const topic = wikiMatch[1];
-                const wiki = await searchWikipedia(topic);
-
-                const secondMessages = [
-                    ...messages,
-                    {role:"assistant",content:answer},
-                    {role:"user",content:"Ecco i risultati di Wikipedia. Usali per formulare la risposta:\n"+wiki}
-                ];
-
-                answer = await groqRequest(secondMessages);
-            }
-        } else {
-            if (context) {
-                answer =
-                    "Ho trovato queste informazioni nella mia memoria:\n\n"+
-                    context+
-                    "\n\nNon ci sono chiavi Groq attive, quindi non posso approfondire con il modello.";
-            } else {
-                answer = "Non hai ancora inserito una chiave API Groq. Aggiungine una nella sezione API Groq per utilizzare il modello.";
-            }
-        }
-
-        addChatMessage("assistant",answer);
-
-    } catch (error) {
-        addChatMessage("assistant","Si è verificato un errore: "+error.message);
-    } finally {
-        busy = false;
-        document.getElementById("sendButton").disabled = false;
-        document.getElementById("status").textContent = "Pronto";
+    }catch(error){
+        addMessage("assistant","Errore: "+error.message);
+    }finally{
+        busy=false;
+        document.getElementById("sendBtn").disabled=false;
     }
 }
 
-document.getElementById("userInput").addEventListener("keydown",event => {
-    if (event.key==="Enter" && !event.shiftKey) {
-        event.preventDefault();
+document.getElementById("question").addEventListener("keydown",e=>{
+    if(e.key==="Enter"&&!e.shiftKey){
+        e.preventDefault();
         sendMessage();
     }
 });
 
-/* =====================================
-   SALVATAGGIO CONOSCENZE
-===================================== */
+/* =========================================
+   PULSANTI ADDESTRA / TERMINA
+========================================= */
 
-function addKnowledge() {
-    const prompt = normalizeText(
-        document.getElementById("knowledgeQuestion").value
+function startTraining(){
+    saveKey();
+
+    if(!apiKey){
+        alert("Inserisci una chiave API Groq.");
+        return;
+    }
+
+    trainingActive=true;
+    localStorage.setItem(DB.training,"true");
+
+    updateTrainingUI();
+}
+
+function stopTraining(){
+    trainingActive=false;
+    localStorage.setItem(DB.training,"false");
+
+    updateTrainingUI();
+}
+
+function updateTrainingUI(){
+    const dot=document.getElementById("stateDot");
+    const text=document.getElementById("stateText");
+    const description=document.getElementById("stateDescription");
+
+    dot.classList.toggle("on",trainingActive);
+
+    if(trainingActive){
+        text.textContent="Apprendimento attivo";
+        description.textContent=
+            "Ogni conversazione viene salvata automaticamente nella memoria.";
+    }else{
+        text.textContent="Apprendimento terminato";
+        description.textContent=
+            "Le conversazioni non vengono aggiunte alla memoria finché non riavvii l'apprendimento.";
+    }
+
+    document.getElementById("startBtn").disabled=trainingActive;
+    document.getElementById("stopBtn").disabled=!trainingActive;
+
+    updateStats();
+}
+
+/* =========================================
+   STATISTICHE
+========================================= */
+
+function updateStats(){
+    document.getElementById("knowledgeCount").textContent=knowledge.length;
+    document.getElementById("conversationCount").textContent=conversations.length;
+
+    const topics=new Set(
+        knowledge.map(x=>x.topic).filter(Boolean)
     );
 
-    const response = normalizeText(
-        document.getElementById("knowledgeAnswer").value
-    );
+    document.getElementById("topicCount").textContent=topics.size;
+}
 
-    if (!prompt || !response) {
-        toast("Compila entrambi i campi.");
-        return;
+/* =========================================
+   NAVIGAZIONE
+========================================= */
+
+function showPage(page){
+    document.getElementById("chatPage").classList.toggle("active",page==="chat");
+    document.getElementById("trainPage").classList.toggle("active",page==="train");
+
+    document.getElementById("chatTab").classList.toggle("active",page==="chat");
+    document.getElementById("trainTab").classList.toggle("active",page==="train");
+}
+
+/* =========================================
+   AVVIO
+========================================= */
+
+function init(){
+    document.getElementById("apiKey").value=apiKey;
+
+    // Recupera le conoscenze della versione precedente.
+    const imported=migrateOldKnowledge();
+
+    updateTrainingUI();
+    updateStats();
+
+    if(imported>0){
+        console.log("Recuperate "+imported+" vecchie conoscenze.");
     }
-
-    const item = normalizeKnowledge({
-        prompt,
-        response,
-        provider:"manual",
-        date:new Date().toISOString()
-    });
-
-    if (knowledge.some(x => fingerprint(x)===fingerprint(item))) {
-        toast("Questa conoscenza è già presente.");
-        return;
-    }
-
-    knowledge.push(item);
-    saveAll();
-
-    document.getElementById("knowledgeQuestion").value = "";
-    document.getElementById("knowledgeAnswer").value = "";
-
-    renderKnowledge();
-    renderMemoryStats();
-    toast("Conoscenza salvata.");
 }
 
-function saveCurrentAnswer(index) {
-    const chat = currentChat();
-    if (!chat) return;
-
-    const message = chat.messages[index];
-    if (!message || message.role!=="assistant") return;
-
-    const previous = chat.messages[index-1];
-    const item = normalizeKnowledge({
-        prompt:previous?.content || "Risposta salvata dalla chat",
-        response:message.content,
-        provider:"chat",
-        date:new Date().toISOString()
-    });
-
-    if (knowledge.some(x => fingerprint(x)===fingerprint(item))) {
-        toast("Questa conoscenza è già presente.");
-        return;
-    }
-
-    knowledge.push(item);
-    saveAll();
-    renderKnowledge();
-    renderMemoryStats();
-    toast("Risposta aggiunta alla memoria.");
-}
-
-function deleteKnowledge(id) {
-    if (!confirm("Eliminare questa conoscenza?")) return;
-    knowledge = knowledge.filter(x => x.id !== id);
-    saveAll();
-    renderKnowledge();
-    renderMemoryStats();
-}
-
-function renderKnowledge() {
-    const container = document.getElementById("knowledgeList");
-    const search = normalizeText(
-        document.getElementById("knowledgeSearch")?.value || ""
-    ).toLowerCase();
-
-    container.innerHTML = "";
-
-    const filtered = knowledge.filter(item =>
-        (item.prompt+" "+item.response).toLowerCase().includes(search)
-    );
-
-    if (!filtered.length) {
-        container.innerHTML = '<div class="empty">Nessuna conoscenza trovata.</div>';
-        return;
-    }
-
-    filtered.slice().reverse().forEach(item => {
-        const div = document.createElement("div");
-        div.className = "knowledge-item";
-
-        const info = document.createElement("div");
-        const title = document.createElement("strong");
-        title.textContent = item.prompt;
-
-        const body = document.createElement("div");
-        body.className = "muted";
-        body.style.marginTop = "5px";
-        body.textContent = item.response.slice(0,220) +
-            (item.response.length>220 ? "..." : "");
-
-        info.append(title,body);
-
-        const del = document.createElement("button");
-        del.textContent = "Elimina";
-        del.onclick = () => deleteKnowledge(item.id);
-
-        div.append(info,del);
-        container.append(div);
-    });
-}
-
-function renderMemoryStats() {
-    document.getElementById("memoryStats").textContent =
-        knowledge.length+" conoscenze · "+
-        links.length+" collegamenti · "+
-        chats.length+" conversazioni";
-}
-
-/* =====================================
-   COLLEGAMENTI
-===================================== */
-
-function addLink() {
-    const url = normalizeText(document.getElementById("newLink").value);
-
-    if (!url) return;
-
-    try {
-        const parsed = new URL(url);
-        if (!["http:","https:"].includes(parsed.protocol)) {
-            throw new Error("Protocollo non valido");
-        }
-    } catch {
-        toast("Inserisci un URL valido.");
-        return;
-    }
-
-    if (links.some(x => x.url===url)) {
-        toast("Collegamento già presente.");
-        return;
-    }
-
-    links.push({
-        id:safeId(),
-        url,
-        title:"",
-        date:new Date().toISOString()
-    });
-
-    document.getElementById("newLink").value = "";
-    saveAll();
-    renderLinks();
-    renderMemoryStats();
-}
-
-function deleteLink(id) {
-    links = links.filter(x => x.id!==id);
-    saveAll();
-    renderLinks();
-    renderMemoryStats();
-}
-
-function renderLinks() {
-    const container = document.getElementById("linksList");
-    container.innerHTML = "";
-
-    if (!links.length) {
-        container.innerHTML = '<div class="empty">Nessun collegamento salvato.</div>';
-        return;
-    }
-
-    links.forEach(item => {
-        const div = document.createElement("div");
-        div.className = "link-item";
-
-        const a = document.createElement("a");
-        a.textContent = item.title || item.url;
-        a.href = item.url;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        a.style.color = "#080808";
-        a.style.overflowWrap = "anywhere";
-
-        const del = document.createElement("button");
-        del.textContent = "Elimina";
-        del.onclick = () => deleteLink(item.id);
-
-        div.append(a,del);
-        container.append(div);
-    });
-}
-
-/* =====================================
-   STORICO CHAT
-===================================== */
-
-function renderHistory() {
-    const container = document.getElementById("historyList");
-    container.innerHTML = "";
-
-    if (!chats.length) {
-        container.innerHTML = '<div class="empty">Nessuna conversazione salvata.</div>';
-        return;
-    }
-
-    chats.slice().reverse().forEach(chat => {
-        const div = document.createElement("div");
-        div.className = "chat-item";
-
-        const info = document.createElement("div");
-        const title = document.createElement("strong");
-        title.textContent = chat.title || "Conversazione";
-
-        const details = document.createElement("div");
-        details.className = "muted";
-        details.textContent = chat.messages.length+" messaggi";
-
-        info.append(title,details);
-
-        const controls = document.createElement("div");
-        controls.className = "row";
-
-        const open = document.createElement("button");
-        open.textContent = "Apri";
-        open.onclick = () => {
-            currentChatId = chat.id;
-            renderChat();
-            showPage("chat");
-        };
-
-        const del = document.createElement("button");
-        del.textContent = "Elimina";
-        del.onclick = () => deleteChat(chat.id);
-
-        controls.append(open,del);
-        div.append(info,controls);
-        container.append(div);
-    });
-}
-
-function deleteChat(id) {
-    if (!confirm("Eliminare questa conversazione?")) return;
-
-    chats = chats.filter(c => c.id!==id);
-
-    if (currentChatId===id) {
-        currentChatId = null;
-        if (chats.length) {
-            currentChatId = chats[chats.length-1].id;
-        } else {
-            newChat(false);
-        }
-    }
-
-    saveAll();
-    renderChat();
-    renderHistory();
-    renderMemoryStats();
-}
-
-function clearCurrentChat() {
-    const chat = currentChat();
-
-    if (!chat) return;
-    if (!confirm("Vuoi cancellare tutti i messaggi di questa conversazione?")) return;
-
-    chat.messages = [];
-    chat.title = "Nuova conversazione";
-    saveAll();
-    renderChat();
-    toast("Conversazione svuotata.");
-}
-
-/* =====================================
-   BACKUP
-===================================== */
-
-function exportBackup() {
-    const backup = {
-        app:".AI",
-        version:1,
-        exportedAt:new Date().toISOString(),
-        knowledge,
-        links,
-        chats,
-        keys,
-        settings,
-        legacyUpdated:localStorage.getItem("dotai_legacy_updated_metadata")
-    };
-
-    const blob = new Blob(
-        [JSON.stringify(backup,null,2)],
-        {type:"application/json"}
-    );
-
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-
-    a.href = url;
-    a.download = "dotai-backup.json";
-    a.click();
-
-    URL.revokeObjectURL(url);
-    toast("Backup esportato.");
-}
-
-function importBackup(event) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-
-    reader.onload = () => {
-        try {
-            const data = JSON.parse(reader.result);
-
-            if (!data || typeof data!=="object") {
-                throw new Error("File non valido.");
-            }
-
-            if (!confirm("Importare il backup? I dati attuali verranno uniti a quelli importati.")) return;
-
-            if (Array.isArray(data.knowledge)) {
-                const known = new Set(knowledge.map(fingerprint));
-
-                data.knowledge.map(normalizeKnowledge).filter(Boolean).forEach(item => {
-                    if (!known.has(fingerprint(item))) {
-                        knowledge.push(item);
-                        known.add(fingerprint(item));
-                    }
-                });
-            }
-
-            if (Array.isArray(data.links)) {
-                data.links.forEach(item => {
-                    if (item?.url && !links.some(x => x.url===item.url)) {
-                        links.push({...item,id:item.id || safeId()});
-                    }
-                });
-            }
-
-            if (Array.isArray(data.chats)) {
-                data.chats.forEach(chat => {
-                    if (chat?.id && !chats.some(x => x.id===chat.id)) {
-                        chats.push(chat);
-                    }
-                });
-            }
-
-            if (Array.isArray(data.keys)) {
-                data.keys.forEach(key => {
-                    if (key?.value && !keys.some(x => x.value===key.value)) {
-                        keys.push({...key,id:key.id || safeId()});
-                    }
-                });
-            }
-
-            if (data.settings && typeof data.settings==="object") {
-                settings = {...settings,...data.settings};
-            }
-
-            saveAll();
-            renderChat();
-            renderHistory();
-            renderKeys();
-            renderKnowledge();
-            renderLinks();
-            renderMemoryStats();
-
-            toast("Backup importato.");
-        } catch (error) {
-            toast("Errore durante l'importazione: "+error.message);
-        } finally {
-            event.target.value = "";
-        }
-    };
-
-    reader.readAsText(file);
-}
+init();
 </script>
 </body>
 </html>
