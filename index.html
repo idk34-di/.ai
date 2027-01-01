@@ -1,421 +1,768 @@
 
+
 <!DOCTYPE html>
+
 <html lang="it">
+
 <head>
+
 <meta charset="UTF-8">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>.Ai</title>
+
+<title>.Ai(1.0)</title>
 
 <style>
+
 *{box-sizing:border-box}
 
+:root{
+
+ --bg:#fff;
+
+ --fg:#080808;
+
+ --muted:#858585;
+
+ --border:#dedede;
+
+ --soft:#f7f7f7;
+
+}
+
 body{
-    margin:0;
-    background:#fff;
-    color:#080808;
-    font-family:Arial,Helvetica,sans-serif;
-    min-height:100vh;
+
+ margin:0;
+
+ background:var(--bg);
+
+ color:var(--fg);
+
+ font-family:Arial,Helvetica,sans-serif;
+
+ min-height:100vh;
+
 }
 
 button,input,textarea{font:inherit}
 
 button{
-    background:#fff;
-    color:#080808;
-    border:1px solid #ddd;
-    padding:11px 16px;
-    border-radius:10px;
-    cursor:pointer;
+
+ background:white;
+
+ color:#080808;
+
+ border:1px solid var(--border);
+
+ border-radius:12px;
+
+ padding:13px 18px;
+
+ cursor:pointer;
+
 }
 
-button:hover{background:#eee}
-button.dark{background:#080808;color:white;border-color:#080808}
 button:disabled{opacity:.4;cursor:not-allowed}
 
+button:hover:not(:disabled){background:#f2f2f2}
+
+button.primary{
+
+ background:#080808;
+
+ color:white;
+
+ border-color:#080808;
+
+}
+
+button.primary:hover{background:#292929}
+
+header{
+
+ min-height:115px;
+
+ padding:15px 28px;
+
+ border-bottom:1px solid var(--border);
+
+ display:flex;
+
+ flex-direction:column;
+
+ justify-content:center;
+
+ gap:24px;
+
+}
+
+.logo{
+
+ font-size:37px;
+
+ font-weight:900;
+
+ letter-spacing:-3px;
+
+}
+
+nav{
+
+ display:flex;
+
+ align-items:center;
+
+ justify-content:space-between;
+
+ gap:8px;
+
+}
+
+nav button{
+
+ border:0;
+
+ flex:1;
+
+ padding:15px 8px;
+
+ font-size:16px;
+
+}
+
+nav button.active{
+
+ background:#080808;
+
+ color:white;
+
+ border-radius:19px;
+
+}
+
+main{
+
+ display:none;
+
+ min-height:calc(100vh - 115px);
+
+}
+
+main.active{display:block}
+
+.page{
+
+ width:100%;
+
+ max-width:900px;
+
+ margin:auto;
+
+ padding:45px 28px 60px;
+
+}
+
+h1{
+
+ font-size:42px;
+
+ letter-spacing:-2px;
+
+ margin:20px 0 42px;
+
+}
+
+.description{
+
+ color:var(--muted);
+
+ font-size:21px;
+
+ line-height:1.65;
+
+ margin-bottom:30px;
+
+}
+
+.field{margin:25px 0}
+
+.field label{
+
+ display:block;
+
+ font-size:13px;
+
+ font-weight:bold;
+
+ margin-bottom:10px;
+
+ letter-spacing:.5px;
+
+}
+
 input,textarea{
-    width:100%;
-    padding:13px;
-    border:1px solid #ddd;
-    border-radius:9px;
-    outline:none;
-    background:white;
-    color:#080808;
+
+ width:100%;
+
+ border:1px solid var(--border);
+
+ border-radius:12px;
+
+ padding:16px;
+
+ outline:none;
+
+ background:white;
+
+ color:#080808;
+
 }
 
 input:focus,textarea:focus{border-color:#080808}
 
-.app{
-    min-height:100vh;
-    display:flex;
-    flex-direction:column;
-}
-
-header{
-    min-height:70px;
-    border-bottom:1px solid #eee;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    padding:10px 22px;
-    gap:15px;
-}
-
-.logo{
-    font-size:32px;
-    font-weight:900;
-    letter-spacing:-2px;
-}
-
-nav{
-    display:flex;
-    gap:7px;
-    flex-wrap:wrap;
-}
-
-nav button{border:0}
-nav button.active{background:#080808;color:white}
-
-main{
-    display:none;
-    width:100%;
-    flex:1;
-}
-
-main.active{display:flex}
-
-.container{
-    width:100%;
-    max-width:1000px;
-    margin:auto;
-    padding:25px;
-}
-
-/* CHAT */
-
-.chat{
-    height:calc(100vh - 70px);
-    display:flex;
-    flex-direction:column;
-}
-
-.messages{
-    flex:1;
-    overflow-y:auto;
-    display:flex;
-    flex-direction:column;
-    gap:14px;
-    padding:15px 0;
-}
-
-.message{
-    max-width:85%;
-    padding:13px 16px;
-    border-radius:12px;
-    line-height:1.55;
-    white-space:pre-wrap;
-    overflow-wrap:anywhere;
-}
-
-.user{
-    align-self:flex-end;
-    background:#080808;
-    color:white;
-}
-
-.ai{
-    align-self:flex-start;
-    background:#f3f3f3;
-    border:1px solid #eee;
-}
-
-.welcome{
-    margin:auto;
-    text-align:center;
-}
-
-.welcome h1{
-    font-size:42px;
-    letter-spacing:-2px;
-}
-
-.composer{
-    display:flex;
-    gap:9px;
-    padding-top:12px;
-    border-top:1px solid #eee;
-}
-
-.composer textarea{
-    resize:none;
-    min-height:48px;
-    max-height:130px;
-}
-
-.composer button{min-width:55px}
-
-/* PAGINA API E ADDESTRA */
-
-.panel{
-    width:100%;
-    max-width:650px;
-    margin:auto;
-    padding:25px;
-}
-
-.panel h1{
-    font-size:32px;
-    letter-spacing:-1px;
-}
-
-.panel p{
-    color:#777;
-    line-height:1.6;
-}
-
-.field{margin:22px 0}
-
-.field label{
-    display:block;
-    font-size:12px;
-    font-weight:bold;
-    margin-bottom:9px;
-}
-
 .actions{
-    display:flex;
-    gap:10px;
-    flex-wrap:wrap;
+
+ display:flex;
+
+ gap:12px;
+
+ flex-wrap:wrap;
+
+}
+
+.actions button{
+
+ font-size:18px;
+
+ padding:18px 24px;
+
 }
 
 .state{
-    margin-top:25px;
-    padding:17px;
-    border:1px solid #ddd;
-    border-radius:12px;
+
+ border:1px solid var(--border);
+
+ border-radius:18px;
+
+ padding:25px;
+
+ margin-top:35px;
+
+}
+
+.state strong{
+
+ display:block;
+
+ font-size:21px;
+
+ margin-bottom:18px;
+
+}
+
+.state p{
+
+ color:var(--muted);
+
+ font-size:18px;
+
+ line-height:1.6;
+
+ margin:0;
+
 }
 
 .dot{
-    display:inline-block;
-    width:9px;
-    height:9px;
-    background:#aaa;
-    border-radius:50%;
-    margin-right:8px;
+
+ display:inline-block;
+
+ width:12px;
+
+ height:12px;
+
+ background:#aaa;
+
+ border-radius:50%;
+
+ margin-right:12px;
+
 }
 
 .dot.on{background:#080808}
 
 .stats{
-    display:grid;
-    grid-template-columns:repeat(3,1fr);
-    gap:12px;
-    margin:20px 0;
+
+ display:grid;
+
+ grid-template-columns:repeat(3,1fr);
+
+ gap:14px;
+
+ margin:40px 0;
+
 }
 
 .stat{
-    border:1px solid #ddd;
-    border-radius:13px;
-    padding:17px 8px;
-    text-align:center;
+
+ border:1px solid var(--border);
+
+ border-radius:18px;
+
+ padding:25px 8px;
+
+ text-align:center;
+
 }
 
 .stat strong{
-    display:block;
-    font-size:28px;
-    margin-bottom:6px;
+
+ display:block;
+
+ font-size:39px;
+
+ margin-bottom:12px;
+
 }
 
 .stat span{
-    color:#888;
-    font-size:12px;
+
+ color:var(--muted);
+
+ font-size:14px;
+
 }
 
-/* MAPPA */
+.chat{
 
-.map-description{
-    color:#777;
-    line-height:1.6;
-    margin:15px 0 22px;
+ display:flex;
+
+ flex-direction:column;
+
+ height:calc(100vh - 145px);
+
+ max-width:900px;
+
+ margin:auto;
+
+ padding:20px 28px;
+
 }
 
-.map-wrapper{
-    width:100%;
-    height:560px;
-    border:1px solid #ddd;
-    border-radius:20px;
-    overflow:hidden;
-    position:relative;
-    background:#fff;
+.messages{
+
+ flex:1;
+
+ overflow-y:auto;
+
+ display:flex;
+
+ flex-direction:column;
+
+ gap:16px;
+
+ padding:15px 0;
+
 }
 
-#knowledgeMap{
-    width:100%;
-    height:100%;
-    display:block;
-    touch-action:pan-y;
+.message{
+
+ max-width:85%;
+
+ padding:15px 18px;
+
+ border-radius:15px;
+
+ line-height:1.6;
+
+ white-space:pre-wrap;
+
+ overflow-wrap:anywhere;
+
 }
 
-.map-footer{
-    color:#777;
-    margin:18px 0;
-    font-size:14px;
+.message.user{
+
+ align-self:flex-end;
+
+ background:#080808;
+
+ color:white;
+
 }
 
-.map-button{
-    width:100%;
-    padding:16px;
-    font-size:16px;
-    border-radius:12px;
+.message.ai{
+
+ align-self:flex-start;
+
+ background:#f4f4f4;
+
+ border:1px solid #eee;
+
 }
 
-.node{
-    cursor:pointer;
+.composer{
+
+ display:flex;
+
+ gap:10px;
+
+ padding-top:15px;
+
+ border-top:1px solid var(--border);
+
 }
+
+.composer textarea{
+
+ resize:none;
+
+ min-height:52px;
+
+ max-height:130px;
+
+}
+
+.composer button{min-width:55px}
+
+.empty{
+
+ margin:auto;
+
+ text-align:center;
+
+ color:var(--muted);
+
+ font-size:18px;
+
+}
+
+.empty strong{
+
+ display:block;
+
+ color:#080808;
+
+ font-size:38px;
+
+ margin-bottom:10px;
+
+}
+
+.map-stats{
+
+ display:grid;
+
+ grid-template-columns:repeat(3,1fr);
+
+ gap:12px;
+
+ margin:30px 0;
+
+}
+
+.map-box{
+
+ border:1px solid var(--border);
+
+ border-radius:20px;
+
+ padding:22px 5px;
+
+ text-align:center;
+
+}
+
+.map-box strong{
+
+ display:block;
+
+ font-size:35px;
+
+ margin-bottom:12px;
+
+}
+
+.map-box span{color:var(--muted)}
+
+.graph-container{
+
+ width:100%;
+
+ height:600px;
+
+ border:1px solid var(--border);
+
+ border-radius:25px;
+
+ overflow:hidden;
+
+ background:#fff;
+
+ position:relative;
+
+}
+
+#graph{
+
+ width:100%;
+
+ height:100%;
+
+ touch-action:pan-y;
+
+}
+
+.node{cursor:pointer}
 
 .node circle{
-    stroke:#fff;
-    stroke-width:2;
-    transition:r .2s;
-}
 
-.node:hover circle{
-    stroke:#000;
-    stroke-width:3;
+ fill:#fff;
+
+ stroke:#080808;
+
+ stroke-width:2;
+
 }
 
 .node.selected circle{
-    stroke:#000;
-    stroke-width:4;
+
+ fill:#080808;
+
+ stroke:#080808;
+
 }
 
-.edge{
-    stroke:#aaa;
-    stroke-width:1.2;
-    opacity:.55;
+.node.selected text{fill:white}
+
+.node text{
+
+ font-size:10px;
+
+ fill:#080808;
+
+ pointer-events:none;
+
 }
 
-.node-label{
-    font-size:10px;
-    fill:#222;
-    pointer-events:none;
+.connection{
+
+ stroke:#c8c8c8;
+
+ stroke-width:1.3;
+
 }
 
 .map-info{
-    display:none;
-    margin-top:18px;
-    padding:18px;
-    border:1px solid #ddd;
-    border-radius:12px;
-    line-height:1.6;
+
+ border:1px solid var(--border);
+
+ border-radius:16px;
+
+ padding:20px;
+
+ margin-top:20px;
+
+ display:none;
+
 }
 
-.map-info.show{display:block}
+.map-info strong{
 
-.map-info h3{margin-top:0}
+ display:block;
 
-.map-info .answer{
-    white-space:pre-wrap;
-    overflow-wrap:anywhere;
-    color:#555;
-    max-height:250px;
-    overflow-y:auto;
+ font-size:19px;
+
+ margin-bottom:12px;
+
 }
 
-.small{
-    color:#888;
-    font-size:12px;
+.map-info p{
+
+ color:#777;
+
+ line-height:1.6;
+
+ white-space:pre-wrap;
+
+ overflow-wrap:anywhere;
+
 }
 
-/* MOBILE */
+.map-footer{
+
+ color:var(--muted);
+
+ font-size:15px;
+
+ margin:25px 0;
+
+ line-height:1.5;
+
+}
+
+.api-status{
+
+ color:var(--muted);
+
+ font-size:14px;
+
+ margin-top:15px;
+
+}
+
+.delete{
+
+ margin-top:20px;
+
+}
 
 @media(max-width:600px){
-    header{
-        padding:12px;
-        align-items:flex-start;
-        flex-direction:column;
-    }
 
-    nav{width:100%}
-    nav button{flex:1;padding:10px 5px;font-size:12px}
+ header{padding:15px 18px;gap:25px}
 
-    .container{padding:16px}
-    .panel{padding:20px}
-    .chat{height:calc(100vh - 120px)}
-    .message{max-width:95%}
-    .map-wrapper{height:480px}
-    .stat strong{font-size:23px}
+ .logo{font-size:35px}
+
+ nav button{font-size:15px;padding:14px 4px}
+
+ .page{padding:45px 22px}
+
+ h1{font-size:37px}
+
+ .description{font-size:19px}
+
+ .stats,.map-stats{gap:9px}
+
+ .stat{padding:20px 3px}
+
+ .stat strong,.map-box strong{font-size:30px}
+
+ .stat span,.map-box span{font-size:12px}
+
+ .graph-container{height:530px}
+
+ .chat{padding:12px;height:calc(100vh - 135px)}
+
 }
+
 </style>
+
 </head>
 
 <body>
 
-<div class="app">
-
 <header>
-    <div class="logo">.Ai</div>
 
-    <nav>
-        <button onclick="showPage('chat')" id="chatTab">Chat</button>
-        <button onclick="showPage('api')" id="apiTab">API</button>
-        <button onclick="showPage('train')" id="trainTab">Addestra</button>
-        <button onclick="showPage('map')" id="mapTab">Mappa</button>
-    </nav>
+ <div class="logo">.Ai</div>
+
+ <nav>
+
+  <button id="chatTab" onclick="showPage('chat')">Chat</button>
+
+  <button id="apiTab" onclick="showPage('api')">API</button>
+
+  <button id="trainTab" onclick="showPage('train')">Addestra</button>
+
+  <button id="mapTab" onclick="showPage('map')">Mappa</button>
+
+ </nav>
+
 </header>
 
 <!-- CHAT -->
 
 <main id="chatPage" class="active">
-    <div class="container chat">
 
-        <div class="messages" id="messages">
-            <div class="welcome">
-                <h1>.Ai</h1>
-            </div>
-        </div>
+ <div class="chat">
 
-        <div class="composer">
-            <textarea id="question"
-                rows="1"
-                placeholder="Scrivi un messaggio..."></textarea>
+  <div class="messages" id="messages">
 
-            <button class="dark" id="sendBtn"
-                onclick="sendMessage()">➤</button>
-        </div>
+   <div class="empty">
 
-    </div>
+    <strong>.Ai</strong>
+
+    Intelligenza artificiale personale.
+
+   </div>
+
+  </div>
+
+  <div class="composer">
+
+   <textarea id="question" rows="1"
+
+    placeholder="Scrivi un messaggio..."></textarea>
+
+   <button class="primary" id="sendBtn"
+
+    onclick="sendMessage()">➤</button>
+
+  </div>
+
+ </div>
+
 </main>
 
 <!-- API -->
 
 <main id="apiPage">
 
-    <div class="panel">
+ <div class="page">
 
-        <h1>API</h1>
-        <p>Configura il collegamento con Groq.</p>
+  <h1>API</h1>
 
-        <div class="field">
-            <label>CHIAVE API GROQ</label>
-            <input id="apiKey" type="password"
-                placeholder="Inserisci la tua chiave API">
-        </div>
+  <p class="description">
 
-        <div class="actions">
-            <button class="dark" onclick="saveKey()">
-                Salva chiave
-            </button>
+   Collega .Ai a Groq inserendo la tua chiave API.
 
-            <button onclick="testConnection()">
-                Testa collegamento
-            </button>
-        </div>
+  </p>
 
-        <div class="state" id="apiStatus">
-            Collegamento non verificato.
-        </div>
+  <div class="field">
 
-    </div>
+   <label>CHIAVE API GROQ</label>
+
+   <input id="apiKey" type="password"
+
+    placeholder="Inserisci la tua chiave API">
+
+  </div>
+
+  <div class="actions">
+
+   <button class="primary" onclick="saveKey()">
+
+    Salva API
+
+   </button>
+
+   <button onclick="toggleKey()">Mostra / Nascondi</button>
+
+  </div>
+
+  <div class="state">
+
+   <strong>
+
+    <span class="dot" id="apiDot"></span>
+
+    <span id="apiState">API non configurata</span>
+
+   </strong>
+
+   <p id="apiDescription">
+
+    Inserisci una chiave per collegare .Ai a Groq.
+
+   </p>
+
+  </div>
+
+  <div class="api-status">
+
+   La chiave viene conservata nel browser.
+
+  </div>
+
+ </div>
 
 </main>
 
@@ -423,66 +770,89 @@ main.active{display:flex}
 
 <main id="trainPage">
 
-    <div class="panel">
+ <div class="page">
 
-        <h1>Addestra .Ai</h1>
+  <h1>Addestra .Ai</h1>
 
-        <p>
-            Attiva l'apprendimento per permettere a .Ai
-            di salvare le nuove conoscenze delle conversazioni.
-        </p>
+  <p class="description">
 
-        <div class="actions">
+   Attiva l'apprendimento per permettere a .Ai di
 
-            <button class="dark" id="startBtn"
-                onclick="startTraining()">
-                Avvia apprendimento
-            </button>
+   salvare le nuove conoscenze delle conversazioni.
 
-            <button id="stopBtn"
-                onclick="stopTraining()">
-                Termina
-            </button>
+  </p>
 
-        </div>
+  <div class="actions">
 
-        <div class="state">
+   <button class="primary" id="startBtn"
 
-            <strong>
-                <span class="dot" id="stateDot"></span>
-                <span id="stateText">Apprendimento terminato</span>
-            </strong>
+    onclick="startTraining()">
 
-            <p id="stateDescription">
-                Le nuove conversazioni non vengono salvate.
-            </p>
+    Avvia apprendimento
 
-        </div>
+   </button>
 
-        <div class="stats">
+   <button id="stopBtn" onclick="stopTraining()">
 
-            <div class="stat">
-                <strong id="knowledgeCount">0</strong>
-                <span>CONOSCENZE</span>
-            </div>
+    Termina
 
-            <div class="stat">
-                <strong id="conversationCount">0</strong>
-                <span>CONVERSAZIONI</span>
-            </div>
+   </button>
 
-            <div class="stat">
-                <strong id="topicCount">0</strong>
-                <span>ARGOMENTI</span>
-            </div>
+  </div>
 
-        </div>
+  <div class="state">
 
-        <button onclick="clearKnowledge()">
-            Cancella conoscenze
-        </button>
+   <strong>
 
-    </div>
+    <span class="dot" id="stateDot"></span>
+
+    <span id="stateText">Apprendimento terminato</span>
+
+   </strong>
+
+   <p id="stateDescription">
+
+    Le nuove conversazioni non vengono aggiunte alla memoria.
+
+   </p>
+
+  </div>
+
+  <div class="stats">
+
+   <div class="stat">
+
+    <strong id="knowledgeCount">0</strong>
+
+    <span>CONOSCENZE</span>
+
+   </div>
+
+   <div class="stat">
+
+    <strong id="conversationCount">0</strong>
+
+    <span>CONVERSAZIONI</span>
+
+   </div>
+
+   <div class="stat">
+
+    <strong id="topicCount">0</strong>
+
+    <span>ARGOMENTI</span>
+
+   </div>
+
+  </div>
+
+  <button class="delete" onclick="clearKnowledge()">
+
+   Cancella conoscenze
+
+  </button>
+
+ </div>
 
 </main>
 
@@ -490,944 +860,941 @@ main.active{display:flex}
 
 <main id="mapPage">
 
-    <div class="container">
+ <div class="page">
 
-        <h1>Mappa delle conoscenze</h1>
+  <h1>Mappa delle conoscenze</h1>
 
-        <p class="map-description">
-            Ogni pallino rappresenta una conoscenza realmente
-            memorizzata da .Ai. Le linee rappresentano le
-            relazioni tra le conoscenze.
-            Tocca un pallino per leggere ciò che è stato appreso.
-        </p>
+  <p class="description">
 
-        <div class="stats">
+   Ogni pallino rappresenta una conoscenza realmente
 
-            <div class="stat">
-                <strong id="nodeCount">0</strong>
-                <span>NODI</span>
-            </div>
+   memorizzata da .Ai. Le linee rappresentano le
 
-            <div class="stat">
-                <strong id="edgeCount">0</strong>
-                <span>LINEE</span>
-            </div>
+   relazioni tra le conoscenze. Tocca un pallino per
 
-            <div class="stat">
-                <strong id="isolatedCount">0</strong>
-                <span>ISOLATI</span>
-            </div>
+   leggere ciò che è stato appreso.
 
-        </div>
+  </p>
 
-        <div class="map-wrapper">
+  <div class="map-stats">
 
-            <svg id="knowledgeMap"
-                viewBox="0 0 800 560"
-                preserveAspectRatio="xMidYMid meet">
+   <div class="map-box">
 
-                <g id="edges"></g>
-                <g id="nodes"></g>
+    <strong id="nodesCount">0</strong>
 
-            </svg>
+    <span>NODI</span>
 
-        </div>
+   </div>
 
-        <div class="map-footer" id="mapFooter">
-            Nessuna conoscenza visualizzata.
-        </div>
+   <div class="map-box">
 
-        <button class="map-button"
-            onclick="renderMap()">
-            ↻ Aggiorna mappa
-        </button>
+    <strong id="linesCount">0</strong>
 
-        <div class="map-info" id="mapInfo">
+    <span>LINEE</span>
 
-            <h3 id="infoTitle">Conoscenza</h3>
+   </div>
 
-            <div class="small" id="infoTopic"></div>
+   <div class="map-box">
 
-            <hr style="border:0;border-top:1px solid #eee">
+    <strong id="isolatedCount">0</strong>
 
-            <strong>Domanda</strong>
-            <p id="infoQuestion"></p>
+    <span>ISOLATI</span>
 
-            <strong>Risposta memorizzata</strong>
-            <div class="answer" id="infoAnswer"></div>
+   </div>
 
-            <p class="small" id="infoDate"></p>
+  </div>
 
-        </div>
+  <div class="graph-container">
 
-    </div>
+   <svg id="graph" viewBox="0 0 800 600"
+
+    preserveAspectRatio="xMidYMid meet">
+
+   </svg>
+
+  </div>
+
+  <div class="map-info" id="mapInfo">
+
+   <strong id="infoTopic"></strong>
+
+   <p id="infoQuestion"></p>
+
+   <p id="infoAnswer"></p>
+
+  </div>
+
+  <div class="map-footer" id="mapFooter">
+
+   Nessuna conoscenza ancora memorizzata.
+
+  </div>
+
+  <button class="primary" style="width:100%"
+
+   onclick="drawMap()">
+
+   Aggiorna mappa
+
+  </button>
+
+ </div>
 
 </main>
 
-</div>
-
 <script>
+
 "use strict";
 
-/* =================================
-   DATABASE
-================================= */
+/* ARCHIVIO */
 
 const DB={
-    key:"dotai_api_key_v4",
-    training:"dotai_training_active_v4",
-    knowledge:"dotai_knowledge_v4_local",
-    conversations:"dotai_conversations_v4"
+
+ key:"dotai_api_key_v4",
+
+ training:"dotai_training_active_v4",
+
+ knowledge:"dotai_knowledge_v4_local",
+
+ conversations:"dotai_conversations_v4",
+
+ oldKnowledge:"dotai_knowledge_v3"
+
 };
 
 function loadJSON(key,fallback){
-    try{
-        return JSON.parse(localStorage.getItem(key))??fallback;
-    }catch{
-        return fallback;
-    }
+
+ try{
+
+  const value=localStorage.getItem(key);
+
+  return value===null?fallback:JSON.parse(value);
+
+ }catch{return fallback}
+
 }
 
 let apiKey=localStorage.getItem(DB.key)||"";
+
 let trainingActive=localStorage.getItem(DB.training)==="true";
 
 let knowledge=loadJSON(DB.knowledge,[]);
+
 let conversations=loadJSON(DB.conversations,[]);
 
-let chatMessages=[];
 let busy=false;
 
+let chatMessages=[];
+
 function saveKnowledge(){
-    localStorage.setItem(DB.knowledge,JSON.stringify(knowledge));
+
+ localStorage.setItem(DB.knowledge,JSON.stringify(knowledge));
+
 }
 
 function saveConversations(){
-    localStorage.setItem(DB.conversations,JSON.stringify(conversations));
-}
 
-function normalize(text){
-    return String(text||"")
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g,"")
-        .replace(/[^a-z0-9\s]/g," ")
-        .replace(/\s+/g," ")
-        .trim();
+ localStorage.setItem(DB.conversations,JSON.stringify(conversations));
+
 }
 
 function id(){
-    return Date.now().toString(36)+
-        Math.random().toString(36).slice(2,8);
+
+ return Date.now().toString(36)+
+
+ Math.random().toString(36).slice(2,8);
+
 }
 
-/* =================================
-   RICONOSCIMENTO ARGOMENTI
-================================= */
+function normalize(text){
 
-const stopWords=new Set([
-    "che","come","cosa","quando","dove","perche",
-    "sono","essere","avere","della","delle","dello",
-    "degli","alla","alle","nella","nelle","questo",
-    "questa","quello","quella","anche","dopo","prima",
-    "con","per","tra","fra","non","una","uno","gli",
-    "the","and","for","with","that","this","from",
-    "have","your","you","are","was","what","how"
-]);
+ return String(text||"")
 
-function getWords(text){
-    return normalize(text)
-        .split(" ")
-        .filter(w=>w.length>2&&!stopWords.has(w));
+ .toLowerCase()
+
+ .replace(/[^\p{L}\p{N}\s]/gu," ")
+
+ .replace(/\s+/g," ").trim();
+
 }
+
+/* ARGOMENTI */
 
 function detectTopic(text){
 
-    const t=normalize(text);
+ const t=normalize(text);
 
-    const topics={
-        "HTML":["html","doctype","tag","div","form"],
-        "CSS":["css","flexbox","grid","padding","margin"],
-        "JavaScript":["javascript","function","const","let","array"],
-        "Python":["python","django","flask","pandas"],
-        "C++":["c++","cpp","iostream","cout","cin"],
-        "Arduino":["arduino","sensore","led","elegoo","microcontrollore"],
-        "Matematica":["matematica","equazione","geometria","radice"],
-        "Informatica":["computer","algoritmo","database","software"],
-        "Scienze":["scienze","fisica","chimica","biologia"],
-        "Storia":["storia","guerra","impero","rivoluzione"],
-        "Italiano":["grammatica","letteratura","poesia"],
-        "Tecnologia":["tecnologia","elettronica","circuito","robot"]
-    };
+ const topics={
 
-    let best="Generale";
-    let max=0;
+  HTML:["html","tag","doctype","div","form"],
 
-    for(const [topic,words] of Object.entries(topics)){
-        let score=0;
+  CSS:["css","flexbox","grid","margin","padding"],
 
-        for(const word of words){
-            if(t.includes(normalize(word)))score++;
-        }
+  JavaScript:["javascript","js","function","const","let","array"],
 
-        if(score>max){
-            max=score;
-            best=topic;
-        }
-    }
+  Python:["python","django","flask","pandas"],
 
-    return best;
+  Arduino:["arduino","sensore","led","resistenza","elegoo"],
+
+  Matematica:["matematica","equazione","geometria","radice"],
+
+  Informatica:["computer","algoritmo","database","programmazione"],
+
+  Scienze:["scienze","fisica","chimica","biologia"],
+
+  Storia:["storia","guerra","impero","rivoluzione"],
+
+  Italiano:["grammatica","letteratura","poesia","analisi logica"]
+
+ };
+
+ let best="Generale",max=0;
+
+ for(const [topic,words] of Object.entries(topics)){
+
+  let score=0;
+
+  words.forEach(word=>{
+
+   if(t.includes(normalize(word)))score++;
+
+  });
+
+  if(score>max){max=score;best=topic}
+
+ }
+
+ return best;
+
 }
 
-/* =================================
-   APPRENDIMENTO
-================================= */
+/* MIGRAZIONE CONOSCENZE PRECEDENTI */
 
-function learnFromConversation(question,answer){
+function migrateKnowledge(){
 
-    if(!trainingActive)return;
+ const old=loadJSON(DB.oldKnowledge,[]);
 
-    const topic=detectTopic(question+" "+answer);
+ if(!Array.isArray(old))return;
 
-    const duplicate=knowledge.some(k=>
-        normalize(k.question)===normalize(question)&&
-        normalize(k.answer)===normalize(answer)
-    );
+ old.forEach(value=>{
 
-    if(!duplicate){
+  let item;
 
-        knowledge.push({
-            id:id(),
-            topic,
-            question,
-            answer,
-            date:new Date().toISOString()
-        });
+  if(typeof value==="string"){
 
-        saveKnowledge();
-    }
+   item={
 
-    conversations.push({
-        question,
-        answer,
-        topic,
-        date:new Date().toISOString()
-    });
+    id:id(),
 
-    saveConversations();
+    topic:"Generale",
 
-    updateStats();
-    renderMap();
+    question:"Conoscenza precedente",
+
+    answer:value,
+
+    date:new Date().toISOString()
+
+   };
+
+  }else if(value&&typeof value==="object"){
+
+   const question=String(
+
+    value.question||value.prompt||value.domanda||
+
+    value.title||value.topic||"Conoscenza importata"
+
+   );
+
+   const answer=String(
+
+    value.answer||value.response||value.risposta||
+
+    value.content||value.text||value.value||question
+
+   );
+
+   item={
+
+    id:value.id||id(),
+
+    topic:value.topic||value.argomento||
+
+     detectTopic(question+" "+answer),
+
+    question,
+
+    answer,
+
+    date:value.date||new Date().toISOString()
+
+   };
+
+  }
+
+  if(item){
+
+   const exists=knowledge.some(k=>
+
+    normalize(k.question)===normalize(item.question)&&
+
+    normalize(k.answer)===normalize(item.answer)
+
+   );
+
+   if(!exists)knowledge.push(item);
+
+  }
+
+ });
+
+ saveKnowledge();
+
 }
 
-/* =================================
-   RICERCA MEMORIA
-================================= */
+/* MEMORIA */
 
 function searchMemory(query){
 
-    const words=getWords(query);
+ const words=normalize(query).split(" ")
 
-    if(!words.length)return [];
+ .filter(w=>w.length>2);
 
-    return knowledge.map(item=>{
+ const topic=detectTopic(query);
 
-        const content=normalize(
-            item.topic+" "+item.question+" "+item.answer
-        );
+ return knowledge.map(item=>{
 
-        let score=0;
+  const content=normalize(
 
-        for(const word of words){
-            if(content.includes(word))score++;
-        }
+   item.topic+" "+item.question+" "+item.answer
 
-        if(detectTopic(query)!=="Generale" &&
-           item.topic===detectTopic(query)){
-            score+=3;
-        }
+  );
 
-        return {item,score};
+  let score=0;
 
-    })
-    .filter(x=>x.score>0)
-    .sort((a,b)=>b.score-a.score)
-    .slice(0,8)
-    .map(x=>x.item);
+  words.forEach(word=>{
+
+   if(content.includes(word))score++;
+
+  });
+
+  if(topic!=="Generale"&&
+
+   normalize(item.topic)===normalize(topic)){
+
+   score+=3;
+
+  }
+
+  return {item,score};
+
+ })
+
+ .filter(x=>x.score>0)
+
+ .sort((a,b)=>b.score-a.score)
+
+ .slice(0,8)
+
+ .map(x=>x.item);
+
 }
 
 function buildMemory(query){
 
-    const found=searchMemory(query);
+ const found=searchMemory(query);
 
-    if(!found.length){
-        return "Nessuna conoscenza specifica trovata.";
-    }
+ if(!found.length)return "Nessuna conoscenza pertinente.";
 
-    return found.map((item,i)=>
-        `CONOSCENZA ${i+1}
-Argomento: ${item.topic}
-Domanda: ${item.question}
-Risposta: ${item.answer}`
-    ).join("\n\n");
+ return found.map((item,i)=>
+
+  "CONOSCENZA "+(i+1)+
+
+  "\nArgomento: "+item.topic+
+
+  "\nDomanda: "+item.question+
+
+  "\nRisposta: "+item.answer
+
+ ).join("\n\n");
+
 }
 
-/* =================================
-   GROQ API
-================================= */
+/* API */
+
+function saveKey(){
+
+ apiKey=document.getElementById("apiKey").value.trim();
+
+ if(!apiKey){
+
+  alert("Inserisci una chiave API.");
+
+  return;
+
+ }
+
+ localStorage.setItem(DB.key,apiKey);
+
+ updateAPI();
+
+ alert("Chiave API salvata.");
+
+}
+
+function toggleKey(){
+
+ const input=document.getElementById("apiKey");
+
+ input.type=input.type==="password"?"text":"password";
+
+}
+
+function updateAPI(){
+
+ const connected=!!apiKey;
+
+ document.getElementById("apiDot").classList.toggle("on",connected);
+
+ document.getElementById("apiState").textContent=
+
+  connected?"Chiave API configurata":"API non configurata";
+
+ document.getElementById("apiDescription").textContent=
+
+  connected?"La chiave API è stata salvata nel browser.":
+
+  "Inserisci una chiave per collegare .Ai a Groq.";
+
+}
+
+/* GROQ */
 
 async function askGroq(messages){
 
-    if(!apiKey){
-        throw new Error("Inserisci prima la chiave API Groq.");
-    }
+ if(!apiKey)throw new Error("Configura prima la chiave API.");
 
-    const response=await fetch(
-        "https://api.groq.com/openai/v1/chat/completions",
-        {
-            method:"POST",
+ const response=await fetch(
 
-            headers:{
-                "Content-Type":"application/json",
-                "Authorization":"Bearer "+apiKey
-            },
+  "https://api.groq.com/openai/v1/chat/completions",
 
-            body:JSON.stringify({
-                model:"openai/gpt-oss-120b",
-                messages,
-                temperature:0.65,
-                max_tokens:4096
-            })
-        }
-    );
+  {
 
-    const data=await response.json();
+   method:"POST",
 
-    if(!response.ok){
-        throw new Error(
-            data?.error?.message||
-            "Errore API: "+response.status
-        );
-    }
+   headers:{
 
-    return data.choices?.[0]?.message?.content||
-        "Nessuna risposta ricevuta.";
+    "Content-Type":"application/json",
+
+    "Authorization":"Bearer "+apiKey
+
+   },
+
+   body:JSON.stringify({
+
+    model:"openai/gpt-oss-120b",
+
+    messages,
+
+    temperature:0.65,
+
+    max_tokens:4096
+
+   })
+
+  }
+
+ );
+
+ const data=await response.json();
+
+ if(!response.ok){
+
+  throw new Error(data?.error?.message||"Errore API "+response.status);
+
+ }
+
+ return data.choices?.[0]?.message?.content||
+
+  "Nessuna risposta ricevuta.";
+
 }
 
-/* =================================
-   CHAT
-================================= */
+/* CHAT */
 
 function addMessage(role,text){
 
-    const container=document.getElementById("messages");
+ const container=document.getElementById("messages");
 
-    const welcome=container.querySelector(".welcome");
-    if(welcome)welcome.remove();
+ const empty=container.querySelector(".empty");
 
-    const div=document.createElement("div");
+ if(empty)empty.remove();
 
-    div.className="message "+
-        (role==="user"?"user":"ai");
+ const div=document.createElement("div");
 
-    div.textContent=text;
+ div.className="message "+(role==="user"?"user":"ai");
 
-    container.appendChild(div);
-    container.scrollTop=container.scrollHeight;
+ div.textContent=text;
+
+ container.appendChild(div);
+
+ container.scrollTop=container.scrollHeight;
+
 }
 
 async function sendMessage(){
 
-    if(busy)return;
+ if(busy)return;
 
-    const input=document.getElementById("question");
-    const question=input.value.trim();
+ const input=document.getElementById("question");
 
-    if(!question)return;
+ const question=input.value.trim();
 
-    if(!apiKey){
-        showPage("api");
-        alert("Inserisci la chiave API Groq.");
-        return;
-    }
+ if(!question)return;
 
-    input.value="";
-    busy=true;
+ if(!apiKey){
 
-    document.getElementById("sendBtn").disabled=true;
+  alert("Inserisci prima la chiave API nella sezione API.");
 
-    addMessage("user",question);
+  showPage("api");
 
-    chatMessages.push({
-        role:"user",
-        content:question
-    });
+  return;
 
-    try{
+ }
 
-        const memory=buildMemory(question);
+ input.value="";
 
-        const system=`
-Sei .Ai, un'intelligenza artificiale personale.
+ busy=true;
 
-Rispondi in italiano.
+ document.getElementById("sendBtn").disabled=true;
+
+ addMessage("user",question);
+
+ chatMessages.push({role:"user",content:question});
+
+ try{
+
+  const memory=buildMemory(question);
+
+  const system=`Sei .Ai, un'intelligenza artificiale personale.
+
+Rispondi sempre in italiano.
+
 Sii precisa, chiara e utile.
+
 Non inventare informazioni.
-Fornisci codice completo quando richiesto.
+
+Utilizza le conoscenze pertinenti presenti nella memoria.
+
 Non dichiarare di aver modificato i tuoi pesi.
 
-MEMORIA DELLE CONOSCENZE REALMENTE SALVATE:
+Puoi scrivere codice quando richiesto.
+
+MEMORIA:
 
 ${memory}
 
 APPRENDIMENTO:
-${trainingActive?
-"ATTIVO: le conversazioni vengono salvate.":
-"INATTIVO: non salvare nuove conoscenze."}
-`;
 
-        const answer=await askGroq([
-            {role:"system",content:system},
-            ...chatMessages.slice(-20)
-        ]);
+${trainingActive?"ATTIVO":"INATTIVO"}`;
 
-        addMessage("assistant",answer);
+  const answer=await askGroq([
 
-        chatMessages.push({
-            role:"assistant",
-            content:answer
-        });
+   {role:"system",content:system},
 
-        learnFromConversation(question,answer);
+   ...chatMessages.slice(-20)
 
-    }catch(error){
+  ]);
 
-        addMessage("assistant","Errore: "+error.message);
+  addMessage("assistant",answer);
 
-    }finally{
+  chatMessages.push({role:"assistant",content:answer});
 
-        busy=false;
-        document.getElementById("sendBtn").disabled=false;
+  learn(question,answer);
 
-    }
+ }catch(error){
+
+  addMessage("assistant","Errore: "+error.message);
+
+ }finally{
+
+  busy=false;
+
+  document.getElementById("sendBtn").disabled=false;
+
+ }
+
 }
 
-document.getElementById("question")
-.addEventListener("keydown",e=>{
+document.getElementById("question").addEventListener("keydown",e=>{
 
-    if(e.key==="Enter"&&!e.shiftKey){
-        e.preventDefault();
-        sendMessage();
-    }
+ if(e.key==="Enter"&&!e.shiftKey){
+
+  e.preventDefault();
+
+  sendMessage();
+
+ }
 
 });
 
-/* =================================
-   API
-================================= */
+/* APPRENDIMENTO */
 
-function saveKey(){
+function learn(question,answer){
 
-    apiKey=document.getElementById("apiKey").value.trim();
+ if(!trainingActive)return;
 
-    localStorage.setItem(DB.key,apiKey);
+ const topic=detectTopic(question+" "+answer);
 
-    document.getElementById("apiStatus").textContent=
-        "Chiave salvata nel browser.";
+ const duplicate=knowledge.some(k=>
+
+  normalize(k.question)===normalize(question)&&
+
+  normalize(k.answer)===normalize(answer)
+
+ );
+
+ if(!duplicate){
+
+  knowledge.push({
+
+   id:id(),
+
+   topic,
+
+   question,
+
+   answer,
+
+   date:new Date().toISOString()
+
+  });
+
+ }
+
+ conversations.push({
+
+  id:id(),topic,question,answer,
+
+  date:new Date().toISOString()
+
+ });
+
+ saveKnowledge();
+
+ saveConversations();
+
+ updateStats();
+
+ drawMap();
 
 }
-
-async function testConnection(){
-
-    saveKey();
-
-    const status=document.getElementById("apiStatus");
-
-    try{
-
-        status.textContent="Verifica collegamento...";
-
-        await askGroq([
-            {
-                role:"user",
-                content:"Rispondi soltanto OK."
-            }
-        ]);
-
-        status.textContent="Collegamento Groq funzionante.";
-
-    }catch(error){
-
-        status.textContent="Errore: "+error.message;
-
-    }
-}
-
-/* =================================
-   ADDESTRAMENTO
-================================= */
 
 function startTraining(){
 
-    saveKey();
+ if(!apiKey){
 
-    if(!apiKey){
-        alert("Inserisci prima la chiave API Groq.");
-        return;
-    }
+  alert("Configura prima la chiave API.");
 
-    trainingActive=true;
+  showPage("api");
 
-    localStorage.setItem(DB.training,"true");
+  return;
 
-    updateTrainingUI();
+ }
+
+ trainingActive=true;
+
+ localStorage.setItem(DB.training,"true");
+
+ updateTraining();
+
 }
 
 function stopTraining(){
 
-    trainingActive=false;
+ trainingActive=false;
 
-    localStorage.setItem(DB.training,"false");
+ localStorage.setItem(DB.training,"false");
 
-    updateTrainingUI();
+ updateTraining();
+
 }
 
-function updateTrainingUI(){
+function updateTraining(){
 
-    document.getElementById("stateDot")
-        .classList.toggle("on",trainingActive);
+ const dot=document.getElementById("stateDot");
 
-    document.getElementById("stateText").textContent=
-        trainingActive?
-        "Apprendimento attivo":
-        "Apprendimento terminato";
+ dot.classList.toggle("on",trainingActive);
 
-    document.getElementById("stateDescription").textContent=
-        trainingActive?
-        "Le nuove conversazioni vengono salvate automaticamente.":
-        "Le nuove conversazioni non vengono aggiunte alla memoria.";
+ document.getElementById("stateText").textContent=
 
-    document.getElementById("startBtn").disabled=trainingActive;
-    document.getElementById("stopBtn").disabled=!trainingActive;
+  trainingActive?"Apprendimento attivo":"Apprendimento terminato";
 
-    updateStats();
+ document.getElementById("stateDescription").textContent=
+
+  trainingActive?
+
+  "Le nuove conversazioni vengono salvate automaticamente nella memoria.":
+
+  "Le nuove conversazioni non vengono aggiunte alla memoria.";
+
+ document.getElementById("startBtn").disabled=trainingActive;
+
+ document.getElementById("stopBtn").disabled=!trainingActive;
+
+ updateStats();
+
 }
+
+/* STATISTICHE */
 
 function updateStats(){
 
-    document.getElementById("knowledgeCount").textContent=
-        knowledge.length;
+ document.getElementById("knowledgeCount").textContent=knowledge.length;
 
-    document.getElementById("conversationCount").textContent=
-        conversations.length;
+ document.getElementById("conversationCount").textContent=conversations.length;
 
-    document.getElementById("topicCount").textContent=
-        new Set(knowledge.map(x=>x.topic)).size;
+ const topics=new Set(knowledge.map(x=>x.topic));
+
+ document.getElementById("topicCount").textContent=topics.size;
+
 }
+
+/* MAPPA DELLE CONOSCENZE */
+
+function drawMap(){
+
+ const svg=document.getElementById("graph");
+
+ const info=document.getElementById("mapInfo");
+
+ svg.replaceChildren();
+
+ info.style.display="none";
+
+ const nodes=knowledge.slice(0,150);
+
+ const total=nodes.length;
+
+ if(!total){
+
+  document.getElementById("nodesCount").textContent=0;
+
+  document.getElementById("linesCount").textContent=0;
+
+  document.getElementById("isolatedCount").textContent=0;
+
+  document.getElementById("mapFooter").textContent=
+
+   "Non ci sono ancora conoscenze memorizzate. Attiva l'apprendimento e conversa con .Ai.";
+
+  return;
+
+ }
+
+ const NS="http://www.w3.org/2000/svg";
+
+ const centerX=400,centerY=300;
+
+ const positions=[];
+
+ nodes.forEach((item,i)=>{
+
+  const angle=i*2.399963;
+
+  const radius=total===1?0:Math.min(245,35+25*Math.sqrt(i+1));
+
+  positions.push({
+
+   x:centerX+Math.cos(angle)*radius,
+
+   y:centerY+Math.sin(angle)*radius
+
+  });
+
+ });
+
+ let lines=0;
+
+ const connected=new Set();
+
+ // Collega le conoscenze che appartengono allo stesso argomento.
+
+ for(let i=0;i<total;i++){
+
+  for(let j=i+1;j<total;j++){
+
+   if(nodes[i].topic===nodes[j].topic&&
+
+      nodes[i].topic!=="Generale"){
+
+    const line=document.createElementNS(NS,"line");
+
+    line.setAttribute("x1",positions[i].x);
+
+    line.setAttribute("y1",positions[i].y);
+
+    line.setAttribute("x2",positions[j].x);
+
+    line.setAttribute("y2",positions[j].y);
+
+    line.setAttribute("class","connection");
+
+    svg.appendChild(line);
+
+    lines++;
+
+    connected.add(i);
+
+    connected.add(j);
+
+   }
+
+  }
+
+ }
+
+ // Crea i nodi.
+
+ nodes.forEach((item,i)=>{
+
+  const p=positions[i];
+
+  const group=document.createElementNS(NS,"g");
+
+  group.setAttribute("class","node");
+
+  const circle=document.createElementNS(NS,"circle");
+
+  circle.setAttribute("cx",p.x);
+
+  circle.setAttribute("cy",p.y);
+
+  circle.setAttribute("r",8);
+
+  const label=document.createElementNS(NS,"text");
+
+  label.setAttribute("x",p.x+12);
+
+  label.setAttribute("y",p.y+4);
+
+  const name=document.createTextNode(
+
+   String(item.topic||"Generale").slice(0,15)
+
+  );
+
+  label.appendChild(name);
+
+  group.appendChild(circle);
+
+  group.appendChild(label);
+
+  group.addEventListener("click",()=>{
+
+   document.querySelectorAll(".node").forEach(n=>
+
+    n.classList.remove("selected")
+
+   );
+
+   group.classList.add("selected");
+
+   document.getElementById("infoTopic").textContent=
+
+    item.topic||"Generale";
+
+   document.getElementById("infoQuestion").textContent=
+
+    "Domanda: "+item.question;
+
+   document.getElementById("infoAnswer").textContent=
+
+    "Conoscenza: "+item.answer;
+
+   info.style.display="block";
+
+  });
+
+  svg.appendChild(group);
+
+ });
+
+ const isolated=total-connected.size;
+
+ document.getElementById("nodesCount").textContent=total;
+
+ document.getElementById("linesCount").textContent=lines;
+
+ document.getElementById("isolatedCount").textContent=isolated;
+
+ document.getElementById("mapFooter").textContent=
+
+  total+" conoscenze visualizzate · "+lines+
+
+  " collegamenti visualizzati.";
+
+}
+
+/* CANCELLAZIONE */
 
 function clearKnowledge(){
 
-    if(!confirm("Vuoi cancellare tutte le conoscenze salvate?"))return;
+ if(!confirm("Vuoi cancellare tutte le conoscenze memorizzate?"))return;
 
-    knowledge=[];
-    conversations=[];
+ knowledge=[];
 
-    saveKnowledge();
-    saveConversations();
+ conversations=[];
 
-    updateStats();
-    renderMap();
+ saveKnowledge();
 
-}
+ saveConversations();
 
-/* =================================
-   MAPPA DELLE CONOSCENZE
-================================= */
+ updateStats();
 
-/*
-Ogni elemento di knowledge diventa un nodo.
-
-I collegamenti vengono creati confrontando:
-- Parole presenti nella domanda.
-- Parole presenti nella risposta.
-- Argomento riconosciuto.
-
-Non vengono aggiunti nodi dimostrativi.
-*/
-
-let graphNodes=[];
-let graphEdges=[];
-let selectedNode=null;
-
-function similarity(a,b){
-
-    const wordsA=new Set(
-        getWords(a.question+" "+a.answer)
-    );
-
-    const wordsB=new Set(
-        getWords(b.question+" "+b.answer)
-    );
-
-    let common=0;
-
-    for(const word of wordsA){
-        if(wordsB.has(word))common++;
-    }
-
-    const total=new Set([...wordsA,...wordsB]).size;
-
-    if(!total)return 0;
-
-    let score=common/total;
-
-    if(a.topic===b.topic && a.topic!=="Generale"){
-        score+=0.18;
-    }
-
-    return score;
-}
-
-function createGraph(){
-
-    const items=knowledge;
-
-    graphNodes=items.map((item,index)=>({
-        ...item,
-        index,
-        x:0,
-        y:0
-    }));
-
-    graphEdges=[];
-
-    const connections=new Map();
-
-    for(let i=0;i<items.length;i++){
-
-        connections.set(i,[]);
-
-        for(let j=i+1;j<items.length;j++){
-
-            const score=similarity(items[i],items[j]);
-
-            /*
-            Soglia di collegamento.
-            Puoi aumentarla per avere meno linee.
-            */
-
-            if(score>=0.12){
-
-                connections.get(i).push({
-                    index:j,
-                    score
-                });
-
-                connections.get(j).push({
-                    index:i,
-                    score
-                });
-
-            }
-
-        }
-    }
-
-    /*
-    Mantiene al massimo 4 collegamenti
-    per ogni conoscenza, evitando una rete
-    completamente piena di linee.
-    */
-
-    const edgeSet=new Set();
-
-    for(let i=0;i<items.length;i++){
-
-        const best=connections.get(i)
-            .sort((a,b)=>b.score-a.score)
-            .slice(0,4);
-
-        for(const connection of best){
-
-            const a=Math.min(i,connection.index);
-            const b=Math.max(i,connection.index);
-
-            const key=a+"-"+b;
-
-            if(!edgeSet.has(key)){
-
-                edgeSet.add(key);
-
-                graphEdges.push({
-                    a,
-                    b,
-                    score:connection.score
-                });
-
-            }
-        }
-    }
+ drawMap();
 
 }
 
-/* =================================
-   POSIZIONAMENTO NODI
-================================= */
-
-function positionNodes(){
-
-    const width=800;
-    const height=560;
-
-    const centerX=width/2;
-    const centerY=height/2;
-
-    const groups=new Map();
-
-    graphNodes.forEach(node=>{
-
-        if(!groups.has(node.topic)){
-            groups.set(node.topic,[]);
-        }
-
-        groups.get(node.topic).push(node);
-
-    });
-
-    const groupNames=[...groups.keys()];
-
-    const radius=Math.min(210,80+groupNames.length*18);
-
-    groupNames.forEach((topic,groupIndex)=>{
-
-        const group=groups.get(topic);
-
-        const angle=
-            (groupIndex/groupNames.length)*Math.PI*2-Math.PI/2;
-
-        const groupX=centerX+Math.cos(angle)*radius;
-        const groupY=centerY+Math.sin(angle)*radius;
-
-        const localRadius=Math.min(
-            90,
-            20+Math.sqrt(group.length)*14
-        );
-
-        group.forEach((node,index)=>{
-
-            const localAngle=
-                index/Math.max(1,group.length)*Math.PI*2;
-
-            node.x=groupX+
-                Math.cos(localAngle)*localRadius;
-
-            node.y=groupY+
-                Math.sin(localAngle)*localRadius;
-
-        });
-
-    });
-
-}
-
-/* =================================
-   DISEGNO MAPPA
-================================= */
-
-function renderMap(){
-
-    createGraph();
-    positionNodes();
-
-    const svg=document.getElementById("knowledgeMap");
-
-    const edges=document.getElementById("edges");
-    const nodes=document.getElementById("nodes");
-
-    edges.innerHTML="";
-    nodes.innerHTML="";
-
-    const connected=new Set();
-
-    graphEdges.forEach(edge=>{
-
-        const a=graphNodes[edge.a];
-        const b=graphNodes[edge.b];
-
-        if(!a||!b)return;
-
-        connected.add(edge.a);
-        connected.add(edge.b);
-
-        const line=document.createElementNS(
-            "http://www.w3.org/2000/svg","line"
-        );
-
-        line.setAttribute("x1",a.x);
-        line.setAttribute("y1",a.y);
-        line.setAttribute("x2",b.x);
-        line.setAttribute("y2",b.y);
-
-        line.setAttribute("class","edge");
-
-        edges.appendChild(line);
-
-    });
-
-    graphNodes.forEach((node,index)=>{
-
-        const group=document.createElementNS(
-            "http://www.w3.org/2000/svg","g"
-        );
-
-        group.setAttribute("class","node");
-        group.setAttribute("transform",
-            `translate(${node.x},${node.y})`
-        );
-
-        const circle=document.createElementNS(
-            "http://www.w3.org/2000/svg","circle"
-        );
-
-        circle.setAttribute("r",
-            connected.has(index)?7:6
-        );
-
-        circle.setAttribute("fill",
-            connected.has(index)?"#777":"#bbb"
-        );
-
-        group.appendChild(circle);
-
-        /*
-        Etichetta breve per identificare
-        il contenuto del nodo.
-        */
-
-        const label=document.createElementNS(
-            "http://www.w3.org/2000/svg","title"
-        );
-
-        label.textContent=
-            node.question||"Conoscenza";
-
-        group.appendChild(label);
-
-        group.addEventListener("click",()=>{
-            selectNode(index);
-        });
-
-        nodes.appendChild(group);
-
-    });
-
-    const isolated=graphNodes.length-connected.size;
-
-    document.getElementById("nodeCount").textContent=
-        graphNodes.length;
-
-    document.getElementById("edgeCount").textContent=
-        graphEdges.length;
-
-    document.getElementById("isolatedCount").textContent=
-        isolated;
-
-    document.getElementById("mapFooter").textContent=
-        graphNodes.length+
-        " conoscenze visualizzate · "+
-        graphEdges.length+
-        " collegamenti visualizzati.";
-
-    if(selectedNode!==null){
-
-        const exists=graphNodes.some(
-            n=>n.id===selectedNode
-        );
-
-        if(!exists){
-            selectedNode=null;
-            document.getElementById("mapInfo")
-                .classList.remove("show");
-        }
-
-    }
-
-}
-
-/* =================================
-   DETTAGLIO CONOSCENZA
-================================= */
-
-function selectNode(index){
-
-    const node=graphNodes[index];
-
-    if(!node)return;
-
-    selectedNode=node.id;
-
-    document.querySelectorAll(".node")
-        .forEach((element,i)=>{
-            element.classList.toggle(
-                "selected",i===index
-            );
-        });
-
-    document.getElementById("mapInfo")
-        .classList.add("show");
-
-    document.getElementById("infoTitle").textContent=
-        "Conoscenza "+(index+1);
-
-    document.getElementById("infoTopic").textContent=
-        "Argomento: "+node.topic;
-
-    document.getElementById("infoQuestion").textContent=
-        node.question;
-
-    document.getElementById("infoAnswer").textContent=
-        node.answer;
-
-    document.getElementById("infoDate").textContent=
-        "Memorizzata: "+
-        new Date(node.date).toLocaleString("it-IT");
-
-}
-
-/* =================================
-   NAVIGAZIONE
-================================= */
+/* NAVIGAZIONE */
 
 function showPage(page){
 
-    const pages=["chat","api","train","map"];
+ ["chat","api","train","map"].forEach(name=>{
 
-    pages.forEach(name=>{
+  document.getElementById(name+"Page").classList.toggle(
 
-        document.getElementById(name+"Page")
-            .classList.toggle("active",name===page);
+   "active",name===page
 
-        document.getElementById(name+"Tab")
-            .classList.toggle("active",name===page);
+  );
 
-    });
+  document.getElementById(name+"Tab").classList.toggle(
 
-    if(page==="map"){
-        renderMap();
-    }
+   "active",name===page
+
+  );
+
+ });
+
+ if(page==="map")drawMap();
 
 }
 
-/* =================================
-   AVVIO
-================================= */
+/* AVVIO */
 
 function init(){
 
-    document.getElementById("apiKey").value=apiKey;
+ document.getElementById("apiKey").value=apiKey;
 
-    updateTrainingUI();
-    updateStats();
-    renderMap();
+ migrateKnowledge();
+
+ updateAPI();
+
+ updateTraining();
+
+ updateStats();
+
+ drawMap();
 
 }
 
@@ -1436,4 +1803,5 @@ init();
 </script>
 
 </body>
+
 </html>
